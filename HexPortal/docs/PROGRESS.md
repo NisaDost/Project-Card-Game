@@ -1,6 +1,6 @@
 # Progress
 
-Current milestone: **M6**
+Current milestone: **M6 / GDD v4.0 iteration** (user device tests drive the next steps; M7 polish partly done; M8 art phase later)
 
 Milestone definitions and "done" criteria: GDD §17.
 
@@ -13,19 +13,34 @@ Milestone definitions and "done" criteria: GDD §17.
 | M4 Match | ✅ Done (2026-10-01) | 412 tests green, Unity compiles. M4a: setup, fog memory, V-08, PlayerView, EventFilter (fails closed), T-09/W-04. M4b: quests, passives, map events, W-01/W-03. 200 random-legal matches all end with a W-* (W-01 64, W-03 tower 9 / quests 85 / unit HP 33 / draw 2, W-04 7), no legal command rejected, replays identical, leak scan after every command. GDD v2.10 |
 | M5 AI + Sim | ✅ Done (2026-10-01) — balance open, deferred by the user to after M6 | GreedyAi on PlayerView (AI-01 proofs), Sim tool. 438 green. 1000 games ~1 min serial; AI decision avg 0.72 ms. Seat A 57% (target 45–55%), ~89% W-01, median 6 rounds; see docs/balance/M5-2026-10-01.md |
 | M6 Graybox client | ⏳ code done, device test pending | M6a hotseat + M6b (2026-10-01): AI mode (Easy/Normal, 0.5 s pacing, AI-06 pre-pick), Control Zone highlight, M6 gate guards (test + Android build preprocessor), ghost/opaque materials in Resources, Android settings (com.hexportal.prototype, API 26, IL2CPP ARM64). Development APK built: Builds/HexPortal-dev.apk (~39 MB, debug-signed). 451 green, PlayMode 7/7. Done when the user plays a full match in the Editor and on Android |
-| M7 Demo polish (Faz 2) | ⏳ | |
+| M6 iterations (v3.0–v4.0) | ✅ Code done through v4.0 phase 3 (41b09df, 2026-10-09) | User device-test rounds #1–#5 → GDD v3.0…v4.0: radius-7 hex board with 4 templates, move-attack, 100-scale stats, setup Mana, compact safe-area HUD, input state machine + UI regression suite, new classes, torches, Portal Bearer, river/lava. See Session log |
+| M7 Demo polish (Faz 2) | ◐ Partly done | Done: animations (M7b), plan arrows (M7e), procedural low-poly visuals (M7a), tutorial (M7d). Sound deferred to M8 |
+| M8 Art phase | ⏳ Later | UI design, character names/models and sounds replaced via `ArtCatalog.cs`; rules/stats unchanged. Starts when user tests and bug fixes calm down |
 
-## Handoff (2026-10-01)
+## Handoff (2026-11-11)
 
-**State:** M0–M4 done. GDD v2.10. `dotnet test Tools/Engine.Tests --nologo` → 412 green (~20 s; the 200-match test is ~17 s). The Unity CLI bridge drives the open Editor; the game is landscape.
+**State:** GDD v4.0 (with reviewer clarifications, 2ca0cb0) — the master copy is `C:\Users\Dev\Documents\GDD.md`, kept identical to `docs/GDD.md`. Code at 41b09df (v4.0 phase 3): 607 engine tests green, PlayMode 63/65 (2 seed-sampling tests skipped), console 0 errors. Working tree clean. No push.
 
-**Next work: M5 (AI + Sim)** — plan to HexPortal PM first. PM asked for: AI-01…AI-06; a test proving the AI only uses `PlayerView`; Sim report with A/B win rate, win-type mix and match length; performance (1000 matches in reasonable time, cost of visibility recomputation — see Open items); a first balance-analyst report. Notes from M4:
+**Pending (waiting for the user):**
+1. Apply the v4.0 reviewer clarifications that are in the GDD but not yet in code: Bearer is not revived by P-01 and takes Lava damage on spawn; no second torch on the same cell; push vs Flyer (C-18: a pushed Flyer passes river/lava; a pushed ground unit passes under a Flyer but cannot stop on its cell); Assassin does not leap on overwatch (adjacent only); missing leak tests (Assassin landing seen by the defender, torch-out notice, hidden Flyer pass-through); thin tests (U-40, U-41 stacking, push into lava).
+2. Portal balance decision from the user. Sim 1×1000 at 41b09df: A 47.2%, W-01 17.1%, median round 20, 80% of games reach round 20; the Bearer rarely reaches the Portal. PM proposal to the user: Bearer spawns next to the friendly unit closest to the Portal, and moves like a Rider (Move 3, passes units). Optional: only Bearers may stop on the Portal.
+3. Device-check notes from phase 3: overlapping stat tags when units stand close; glyphs ♠ †; Assassin landing hint missing on move-attack.
+
+**How work runs now (user rules):**
+- The user talks only to the **HexPortal PM** session; Dev sessions report to the PM via SendMessage and do not write summaries to the user. If no PM session exists, ask the user directly.
+- Plans, GDD decisions and numbers are approved by the PM (user delegated). Permission widening, blocked actions, push and package installs stay with the user.
+- Work in small phases. At the end of each phase reach a **stable point** (all engine tests + UI regression suite green, console 0, tree clean), report once, then **do not touch the working tree until the PM sends "devam"** (the user builds the APK themselves from the Editor).
+- **No APK/build** unless the user explicitly asks.
+- Be token-economical: few agents, gdd-reviewer only at the end of big steps, Sim at most 1×1000 and only when asked, short reports, ≤3–4 screenshots.
+- Never assume which character becomes what in the M8 art phase; visuals and names stay configurable in `ArtCatalog.cs`.
+
+Notes from M4 (still valid):
 - Entry point: `Match.Create(seed)` → setup commands → play. `GetLegalCommands` covers setup and play; `TurnTimeoutCommand`/`SetupTimeoutCommand` are client-clock commands and not listed.
 - `PlayerView.For(state, p)` is the AI's only input (AI-01). `GameState.Clone()` exists. `EventFilter.For(events, p)` gives per-player events.
 - Leak tests: `MatchTests` (field scan + indistinguishability, observer/actor side). The heavy check in the 200-match test runs on seeds with (seed + offset) % 20 == 0; offset 0 by default, `HEXPORTAL_HEAVY_OFFSET` selects another subset (all 20 offsets passed for M4b).
 
 **Working rules:**
-- Plan approvals and GDD decisions come from the "HexPortal PM" session via SendMessage. GDD/skill updates arrive as `C:\Users\Dev\Documents\GDD.md` + `HexPortal-kit.zip`; copy them, check the diff, and commit separately as `[docs] ...`.
+- Plan approvals and GDD decisions come from the "HexPortal PM" session via SendMessage. GDD updates arrive as `C:\Users\Dev\Documents\GDD.md`; copy it, check the diff, and commit separately as `[docs] ...`. (`HexPortal-kit.zip` is an old snapshot; the repo is the source of truth for process files.)
 - Flow per milestone: plan → approval → tests first → implement (rules-engineer) → `dotnet test` green → gdd-reviewer → PROGRESS → Unity check → commit → summary to PM and the user.
 - **Unity check:** see CLAUDE.md → Commands (`hexportal_refresh` → `recompile` → `console_status` clean). New `.cs` files get their `.meta` from Unity automatically; commit them.
 - Git identity is `ehza1` (repo-local config, set by the user); never change git config. No push. Python is not installed on this machine.
