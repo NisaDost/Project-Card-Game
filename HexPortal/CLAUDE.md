@@ -1,6 +1,6 @@
 # HexPortal — Claude Code project memory
 
-Mobile (Android-first, landscape) 1v1 turn-based fantasy card + tactics game on a 59-hex board, built in Unity 6.6 (6000.6.x, URP).
+Mobile (Android-first, landscape) 1v1 turn-based fantasy card + tactics game on a hexagonal board (radius 7, map templates), built in Unity 6.6 (6000.6.x, URP).
 Core systems to keep in mind: two separate resources (**Mana** pays card costs, **Energy** pays unit actions), one action per unit per turn, fog of war with three visibility states, and a control zone that limits where cards can be played.
 Team: 2 people (an analyst and a developer). Claude writes all code and architecture.
 
@@ -8,6 +8,7 @@ Team: 2 people (an analyst and a developer). Claude writes all code and architec
 - **Source of truth:** `docs/GDD.md`. Every rule has a stable ID (`U-04`, `C-17`, ...). The glossary in GDD §1 maps Turkish terms to code names; use those names.
 - **Progress:** `docs/PROGRESS.md`. Read it first in every session, and update it when you finish a task.
 - **Approvals:** Plans, GDD changes and Catalog numbers are approved by the `HexPortal PM` session via SendMessage. The user delegated design decisions to it.
+- **Roles:** Work runs as two sessions, PM and Dev — see `docs/process/README.md`. Start a role with `/hexportal-pm` or `/hexportal-dev`; each role keeps its memory in `docs/process/pm-notes.md` / `dev-notes.md` and updates it at the end of each phase.
 
 @docs/GDD.md
 @docs/PROGRESS.md

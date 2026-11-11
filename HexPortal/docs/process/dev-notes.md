@@ -1,0 +1,51 @@
+# Dev notes (HexPortal Dev memory)
+
+Short, dated technical notes that are not in `docs/PROGRESS.md`. PROGRESS holds the decisions, the post-build checklist and the session log; read it too.
+
+## Working rules (learned the hard way)
+- 2026-09-30 — Questions go to the PM, not the user. The user delegated approvals, including edits to `.claude/` and CLAUDE.md, to the PM (2026-10-02). These still go to the user:
+  - actions the permission system denied (never work around them);
+  - `git push` (blocked by the project deny rule; the user pushes);
+  - APKs/builds.
+- 2026-10-09 — After every stable point, wait for the PM's "devam" before starting the next phase, even if the plan is already approved. The user builds from the clean tree in between. The PM had to say "DUR" twice.
+- 2026-10-08 — The harness Stop hook (`.claude/hooks/test-gate.ps1`) runs the engine tests when Core/Tools change. It goes red while a background agent is halfway through a change; let the agent finish, don't "fix" around it.
+
+## Unity Editor via Unity CLI (com.unity.pipeline 0.8.0-exp.1)
+- 2026-09-30 — `AssetDatabase.SaveAssets()` (and any eval that saves) flushes ALL unsaved in-memory settings, not only yours. Review `git diff -- ProjectSettings/` after every such eval.
+- 2026-09-30 — Run refresh and recompile as separate calls. A domain reload aborts an in-flight eval and logs a harmless pipeline "Thread was being aborted" error. Never trigger a reload inside eval.
+- 2026-09-30 — Use `capture_game_view`, not `screenshot` (which misses overlay UI). The default Game view is tiny (~560×271); set a fixed 1920×1080 size (Editor-local) before captures. `capture_game_view` only writes inside the project: save to `Assets/Temp`, copy out to the scratchpad, then delete `Assets/Temp` (+ .meta).
+- 2026-10-08 — A Core `.cs` change on disk while the Editor is in Play mode forces a domain reload mid-Play. `GameApp.Update` then spams NullReferenceExceptions (Match is null). Stop Play, restart it, and clear the console before checking `console_status`.
+- 2026-10-08 — There is no seed control without eval; matches start with `Environment.TickCount`. For deterministic UI states use the test/debug hook `GameUi.NextSeed` or an Explicit capture-staging PlayMode test (`V34CaptureStaging`, `V40*CaptureStaging`), run with `run_tests --include_explicit true --filter <name>`.
+- 2026-10-09 — Things the Editor creates by itself, which you must revert or delete before a commit:
+  - `UnityConnectSettings.asset` `m_Enabled` 0→1;
+  - `ProjectSettings.asset` runInBackground after PlayMode runs;
+  - `Assets/InitTestScene*.unity`;
+  - an empty `Assets/Resources/` folder + `.meta` (IAP leftovers);
+  - in 2026-10-04, a whole `com.unity.purchasing` package. Never add packages; check `git diff -- Packages` before every commit.
+
+## Input / UI Toolkit
+- 2026-10-08 — The Input System's InputForUI provider sends PointerDown AGAIN when a touch moves, so one finger produces several downs. Count board pointers per pointer id and ignore duplicates; never treat a same-id down as a reset. Otherwise a moved tap looks like a pinch and input stays stuck until pause/resume.
+- 2026-10-08 — Simulated pointer input does not reach an unfocused Game view. If the PlayMode UI suite fails partway with "no touch arrives" (often right after `unity open`), rerun it with the Editor focused before suspecting code.
+- 2026-10-08 — The test Touchscreen in `PointerDriver` is one shared device for the whole session; removing and re-adding it between tests breaks UI pointer events.
+- 2026-10-09 — `Enum.GetValues(typeof(Marker))` repeats aliased values (`Rock = Mountain`). Index per-enum arrays by `(int)value`, never by the position in GetValues.
+
+## Tests and timings (2026-10-09)
+- Engine tests: `dotnet test Tools/Engine.Tests --nologo`, 607 tests, ~2.5–4.5 min (the 200-match and leak tests dominate). Run once before a commit, not after every edit. A testhost can hold the DLL lock; wait for agents to finish.
+- PlayMode: `unity command run_tests --mode playmode --async_tests true`, then poll `test_status` until `"status":"completed"`. About 65 tests, ~1–2 min; `UiInputSuiteTests` alone is ~47 s+.
+- Two seed-sampling PlayMode tests normally skip (Q04 opponent-failed-quest, UX13/14 own trap). That is expected.
+
+## AI / Sim
+- 2026-10-09 — Sim: `dotnet run --project Tools/Sim -c Release -- --games 1000 --seed 1 --a normal --b normal --parallel` (~3 min). Output goes to `Tools/Sim/out` (git-ignored). The Sim uses server GC: with the default GC, parallel runs showed false AI-05 overruns (3.6 s) that were GC pauses. Serial worst case is ~31 ms.
+- 2026-10-09 — The AI only sees `PlayerView`. The belief builds Void from `PlayableCells` and copies never-seen terrain from the mirror cell (B-04).
+- 2026-10-09 — v4.0 balance status: W-01 17%, median round 20. The Bearer can't reach the Portal (crowded boards, Flyers blocking). This is waiting for the user's Portal decision; don't touch the numbers.
+
+## Pending at 41b09df (waiting for PM "devam")
+- gdd-reviewer v4.0 fixes, already decided by the PM and in GDD 2ca0cb0:
+  - C-18 push vs Flyer (3a/3b);
+  - the Assassin does not leap on overwatch;
+  - the V-12 same-cell torch rule;
+  - leak tests: Assassin landing, TorchExtinguished to the owner (accepted inference), hidden Flyer pass-through;
+  - thin U-40/U-41/B-16 push-into-Lava tests;
+  - stale comments: `Catalog.cs` LavaDamage, `Turn.cs` B-12;
+  - a PROGRESS note on the accepted Assassin landing inference.
+- These are applied together with the user's Portal balance decision.
