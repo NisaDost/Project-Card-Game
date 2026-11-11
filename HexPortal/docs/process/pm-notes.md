@@ -22,6 +22,6 @@ Durable memory for the PM role. Decisions themselves live in the GDD changelog a
 - **Fog like Civ**: only the home zone is explored at start; explored-but-not-visible is dimmed.
 
 ## Open questions with the user (as of 2026-11-11)
-- Portal Bearer balance: W-01 17%, 80% of games reach round 20. PM proposal: Bearer spawns next to the friendly unit closest to the Portal and moves like a Rider (Move 3, passes units); optionally only Bearers may stop on the Portal.
+- Portal Bearer balance: W-01 was 17%, 80% of games reached round 20. **User chose (2026-11-11) options 1+2 → GDD v4.1:** spawn next to the friendly unit closest to the Portal, Move 3 + passes units. Still open: "only Bearers may stop on the Portal" (option 3) if the Portal stays too hard after the user's test.
 - Seat A advantage: was ~57–59%, at 47% after v4.0 phase 3 — recheck after the Portal change.
 - Quest redesign (the user plans it).
