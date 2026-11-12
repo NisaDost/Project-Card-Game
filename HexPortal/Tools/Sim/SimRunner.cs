@@ -14,6 +14,7 @@ namespace HexPortal.Sim
         public bool ConfigAOnSeatA = true;
         public AiLevel LevelA = AiLevel.Normal; // configuration "a"
         public AiLevel LevelB = AiLevel.Normal; // configuration "b"
+        public int TowerHealth; // tuning study: tower Health at the start of play (0 = Catalog)
     }
 
     /// <summary>Per seat statistics of one game.</summary>
@@ -55,6 +56,8 @@ namespace HexPortal.Sim
         /// <summary>Tower durability (U-30 v3.4): damaging events (Amount &gt; 0) and damage taken by both towers, and for each
         /// destroyed tower the hits it took.</summary>
         public int TowerHits, TowerDamage;
+        /// <summary>Contest metrics: tower Health of both seats at the end.</summary>
+        public int[] TowerHealthEnd = new int[2];
         public List<int> TowerHitsToDestroy = new List<int>();
         public SortedDictionary<string, int> Events = new SortedDictionary<string, int>();
         public List<double> DecisionMs = new List<double>();
@@ -204,6 +207,7 @@ namespace HexPortal.Sim
             while (s.Phase == GamePhase.Setup && rec.Commands < MaxCommands)
                 foreach (var p in new[] { PlayerId.A, PlayerId.B })
                     if (s.Phase == GamePhase.Setup && !s.IsSetupFinished(p)) Decide(p);
+            if (spec.TowerHealth > 0) foreach (var tp in new[] { PlayerId.A, PlayerId.B }) s.GetTower(tp).Health = spec.TowerHealth;
             while (!s.IsOver && rec.Commands < MaxCommands)
             {
                 Decide(s.ActivePlayer);
@@ -217,6 +221,7 @@ namespace HexPortal.Sim
                 rec.Seats[seat].Passive = s.GetPassiveChoice(p) == null ? null : s.GetPassiveChoice(p).Id;
             }
             rec.Rounds = s.Round;
+            for (int seat = 0; seat < 2; seat++) rec.TowerHealthEnd[seat] = s.GetTower((PlayerId)seat).Health;
             foreach (var tp in new[] { PlayerId.A, PlayerId.B })
                 if (s.GetTower(tp).Health <= 0) rec.TowerHitsToDestroy.Add(towerHits[(int)tp]);
             rec.ResultKey = ResultKey(s.Result);

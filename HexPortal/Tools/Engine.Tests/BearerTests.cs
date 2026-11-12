@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace HexPortal.Tests
 {
-    // GDD v4.0 U-44 Portal Bearer and W-01 (only the Bearer uses the Portal).
+    // GDD v4.0/v4.2 U-44 Portal Bearer and W-01 (only the Bearer uses the Portal).
     public class BearerTests
     {
         static readonly PlayerId A = PlayerId.A, B = PlayerId.B;
@@ -34,24 +34,22 @@ namespace HexPortal.Tests
         }
 
         [Test]
-        public void U44_TheClosestUnitHasNoFreeCell_TheBearerAppearsNextToTheTower()
+        public void U44_V42_UnitsNearThePortalAreIgnored_TheBearerAppearsInFrontOfTheTower()
         {
             var b = Opened();
-            b.Unit(UnitClass.Archer, A, H(1, 0)); // distance 1; its neighbours are the Portal and five enemy units
-            b.Unit(UnitClass.Archer, A, H(0, 3)); // farther: not used (GDD: closest unit, else the tower)
-            foreach (var h in new[] { H(2, 0), H(2, -1), H(1, -1), H(0, 1), H(1, 1) }) b.Unit(UnitClass.Healer, B, h);
+            b.Unit(UnitClass.Archer, A, H(1, 0));
+            b.Unit(UnitClass.Archer, A, H(0, 3));
             var s = b.Build();
             Assert.That(End(s).OfType<BearerSpawned>().Single().Cell, Is.EqualTo(H(-3, 5)));
         }
 
         [Test]
-        public void U44_NeverOnThePortal_TieByBoardIndexAsTheOwnerSees()
+        public void U44_V42_TheBestTowerNeighbourIsTaken_TheNextClosestFreeOneIsUsed()
         {
             var b = Opened();
-            b.Unit(UnitClass.Guardian, A, H(1, 0)); // free neighbours (1,-1) and (0,1) at 1; the Portal is excluded
+            b.Unit(UnitClass.Guardian, B, H(-3, 5)); // physical occupancy (V-11 exception)
             var s = b.Build();
-            var cell = End(s).OfType<BearerSpawned>().Single().Cell;
-            Assert.That(cell, Is.EqualTo(Board.IndexOf(H(1, -1)) < Board.IndexOf(H(0, 1)) ? H(1, -1) : H(0, 1)));
+            Assert.That(End(s).OfType<BearerSpawned>().Single().Cell, Is.EqualTo(H(-2, 5)));
         }
 
         [Test]
@@ -61,20 +59,20 @@ namespace HexPortal.Tests
                 .QuestStatus(A, "Q-12", QuestStatus.Completed);
             b.Unit(UnitClass.PortalBearer, A, H(0, 2), health: 5);
             int rider = b.Unit(UnitClass.Rider, B, H(0, 1));
-            b.Unit(UnitClass.Archer, A, H(2, 0)); // free neighbour closest to the Portal: (1,0)
+            b.Unit(UnitClass.Archer, A, H(2, 0)); // v4.2: ignored, the tower decides
             var s = b.Build();
             Engine.Apply(s, new AttackCommand(B, rider, H(0, 2)));
-            Assert.That(End(s).OfType<BearerSpawned>().Single().Cell, Is.EqualTo(H(1, 0)));
+            Assert.That(End(s).OfType<BearerSpawned>().Single().Cell, Is.EqualTo(H(-3, 5)));
         }
 
         [Test]
         public void U44_B16_ABearerAppearingOnLavaTakesLavaDamage()
         {
-            var b = OpensAtTurnEnd().Lava(H(0, -5));
+            var b = OpensAtTurnEnd().Lava(H(-3, 5));
             var s = b.Build();
             var ev = End(s);
             var u = s.GetUnit(ev.OfType<BearerSpawned>().Single().UnitId);
-            Assert.That(u.Pos, Is.EqualTo(H(0, -5)));
+            Assert.That(u.Pos, Is.EqualTo(H(-3, 5)));
             Assert.That(u.Health, Is.EqualTo(Catalog.PortalBearer.Health - Catalog.LavaDamage));
         }
 
@@ -125,13 +123,13 @@ namespace HexPortal.Tests
         }
 
         [Test]
-        public void U44_W01_TheBearerAppearsNextToTheOwnUnitClosestToThePortal()
+        public void U44_W01_TheBearerAppearsInFrontOfTheOwnTower()
         {
             var s = OpensAtTurnEnd().Build();
             var ev = End(s);
             var spawned = ev.OfType<BearerSpawned>().Single();
             Assert.That(spawned.Owner, Is.EqualTo(A));
-            Assert.That(spawned.Cell, Is.EqualTo(H(0, -5))); // v4.1: (0,-6)/(-1,-6) tie at 6; their free neighbour closest to the Portal
+            Assert.That(spawned.Cell, Is.EqualTo(H(-3, 5))); // v4.2: tower neighbour closest to the Portal, lowest index as A sees it
             var u = s.GetUnit(spawned.UnitId);
             Assert.That((u.Class, u.Owner, u.Health, u.Biome), Is.EqualTo((UnitClass.PortalBearer, A, 80, Biome.None)));
             Assert.That(PlayerView.For(s, A).OwnBearerId, Is.EqualTo(u.Id));
@@ -146,7 +144,7 @@ namespace HexPortal.Tests
             b.Unit(UnitClass.Archer, B, H(0, 6));
             b.Unit(UnitClass.Archer, B, H(1, 6));
             var s = b.Build();
-            Assert.That(End(s).OfType<BearerSpawned>().Single().Cell, Is.EqualTo(H(0, -5).Mirror()));
+            Assert.That(End(s).OfType<BearerSpawned>().Single().Cell, Is.EqualTo(H(-3, 5).Mirror()));
         }
 
         [Test]
@@ -162,7 +160,7 @@ namespace HexPortal.Tests
         [Test]
         public void U44_NoFreeCell_ItWaitsAndCannotActTheTurnItAppears()
         {
-            // v4.1: no own unit, so the tower is the only place; its neighbours are held by enemy units.
+            // v4.2: the tower is the only place; its neighbours are held by enemy units.
             var b = Opened();
             var blockers = Enumerable.Range(0, 6).Select(d => TestBoard.DefaultTowerA.Neighbor(d)).Where(Board.IsOnBoard)
                 .Select(h => b.Unit(UnitClass.Healer, B, h)).ToList();
@@ -200,7 +198,7 @@ namespace HexPortal.Tests
             var b = OpensAtTurnEnd();
             var s = b.Build();
             var ev = End(s);
-            Assert.That(EventFilter.For(ev, B).OfType<BearerSpawned>(), Is.Empty, "B sees neither (0,-5) (3 from its tower) nor A's area");
+            Assert.That(EventFilter.For(ev, B).OfType<BearerSpawned>(), Is.Empty, "B does not see A's tower area");
             Assert.That(EventFilter.For(ev, A).OfType<BearerSpawned>().Count(), Is.EqualTo(1));
             Assert.That(PlayerView.For(s, B).EnemyUnits.Any(u => u.Class == UnitClass.PortalBearer), Is.False);
         }

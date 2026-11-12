@@ -486,6 +486,9 @@ namespace HexPortal.Tests
             // U-27: a hidden tower that could reach the arrival cell still shoots (the shot reveals it, V-08).
             bool TowerReach(Hex h) => arrival.HasValue && Hex.Distance(h, arrival.Value) <= Catalog.Tower.MaxRange;
             var enemyTower = before.GetTower(observer);
+            // U-44 v4.2: a pending observer Bearer appears next to its own tower; the occupancy of those cells is physical (V-11).
+            bool bearerDue = turnEnd && (before.GetProgress(observer).BearerPending || (roundEnd && !before.GetProgress(observer).BearerGranted));
+            bool BearerSpot(Hex h) => bearerDue && enemyTower.IsPlaced && Hex.Distance(h, enemyTower.Pos) == 1;
             var actorSpec = new ScrambleSpec
             {
                 Full = false,      // the actor's own blind draws and public Market refills come from the pools and the Rng
@@ -495,23 +498,22 @@ namespace HexPortal.Tests
                 PassiveState = false,
                 // The tower stays when it could shoot (U-27), when its sight decides an overwatch shot (V-11, couldTrigger),
                 // when splash reaches it (V-09: public tower Health), or when it stands on the push line (V-11).
-                MoveTower = !couldTrigger && !mapResolve && !(enemyTower.IsPlaced && (TowerReach(enemyTower.Pos) || NearMage(enemyTower.Pos)
+                MoveTower = !couldTrigger && !mapResolve && !bearerDue && !(enemyTower.IsPlaced && (TowerReach(enemyTower.Pos) || NearMage(enemyTower.Pos)
                     || pushLine.Contains(enemyTower.Pos) || Home(enemyTower.Pos))),
                 TowerNoEntry = h => TowerReach(h) || NearMage(h),
                 MoveTraps = false, // C-32, C-33: trap stops are the listed exception
                 Overwatch = false, // U-28: hidden overwatch still fires
-                MoveUnits = !couldTrigger && !mapResolve // U-27/U-28 with V-11: whether a shot fires depends on the shooter side's sight
-                    // U-44 v4.1 (accepted inherent inference): the observer's Bearer appears next to its unit closest to the Portal.
-                    && !(turnEnd && (before.GetProgress(observer).BearerPending || (roundEnd && !before.GetProgress(observer).BearerGranted))),
+                MoveUnits = !couldTrigger && !mapResolve, // U-27/U-28 with V-11: whether a shot fires depends on the shooter side's sight
                 UnitState = !roundLimit,
                 KeepUnit = u => u.OnOverwatch                  // U-28
                     || Home(u.Pos)                             // C-21 candidates, P-01 return cells
+                    || BearerSpot(u.Pos)                       // U-44 v4.2: physical occupancy of the observer's spawn cells
                     || pushLine.Contains(u.Pos)                // V-11 push collision
                     || NearMage(u.Pos)                         // U-04 splash: a death shows as a public U-23 draw count
                     || NearTarget(u.Pos)                       // T-05 move-attack: cover decided after the arrival
                     || (turnEnd && u.Class == UnitClass.Healer) // U-05: a hidden Healer heals visible neighbours
                     || (turnEnd && u.Debuff != null && u.Debuff.Def.Id == "C-17"), // C-17: a poison death shows as a U-23 draw
-                NoEntry = h => Home(h) || pushLine.Contains(h) || NearMage(h) || NearTarget(h),
+                NoEntry = h => Home(h) || BearerSpot(h) || pushLine.Contains(h) || NearMage(h) || NearTarget(h),
             };
             var scrA = Scramble(before, actor, rng, actorSpec);
             Assert.That(StillLegal(scrA, c), Is.True, "legality of " + c + " depended on hidden data");

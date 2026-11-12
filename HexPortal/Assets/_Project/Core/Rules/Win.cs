@@ -33,7 +33,7 @@ namespace HexPortal.Core
             }
         }
 
-        /// <summary>U-44: a pending Bearer appears on the BearerCell (v4.1: next to the own unit closest to the Portal, else the tower);
+        /// <summary>U-44: a pending Bearer appears on the BearerCell (v4.2: in front of the own tower; no tower, no Bearer);
         /// P-01 never revives it (Combat).
         /// No free cell: it waits for a later own turn start. After a death it returns only at a later own turn start (like
         /// P-01, v2.10). It cannot act in the turn it appears (U-44). The arrival resolves the cell (torch, trap, Lava, P-06)
@@ -53,21 +53,13 @@ namespace HexPortal.Core
             Traps.ResolveArrival(state, u, events);
         }
 
-        /// <summary>U-44 placement (see SpawnBearer), or null. v4.1: a free cell next to the own unit closest to the Portal
-        /// (several at the same distance: the cells next to any of them); if none of them has a free cell, next to the tower.
-        /// Cells: Movement.IsEmpty and not the Portal (interim, like T-07); ties: closest to the Portal, then the lowest
-        /// Board.Cells index as the owner sees the board (B-05).</summary>
+        /// <summary>U-44 placement (v4.2, see SpawnBearer), or null: the free cell next to the own tower closest to the Portal.
+        /// Cells: Movement.IsEmpty and not the Portal; ties: the lowest Board.Cells index as the owner sees the board (B-05).</summary>
         public static Hex? BearerCell(GameState state, PlayerId p)
         {
-            int unitDist = int.MaxValue;
-            foreach (var u in state.Units)
-                if (u.Owner == p && u.Class != UnitClass.PortalBearer) unitDist = System.Math.Min(unitDist, Hex.Distance(u.Pos, Board.Portal));
             Hex? best = null;
             int bestDist = int.MaxValue, bestIndex = int.MaxValue;
-            foreach (var u in state.Units)
-                if (u.Owner == p && u.Class != UnitClass.PortalBearer && Hex.Distance(u.Pos, Board.Portal) == unitDist)
-                    Consider(state, p, u.Pos, ref best, ref bestDist, ref bestIndex);
-            if (best == null) Consider(state, p, state.GetTower(p).Pos, ref best, ref bestDist, ref bestIndex);
+            Consider(state, p, state.GetTower(p).Pos, ref best, ref bestDist, ref bestIndex);
             return best;
         }
 

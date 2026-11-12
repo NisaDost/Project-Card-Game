@@ -70,6 +70,13 @@ namespace HexPortal.Core
         public const int EnemyBearerRange = 6;
         public const int EnemyBearerHealth = 30;    // per Health of the enemy Bearer while its Portal is open
 
+        // ---- Siege study (AiTuning.Siege only) ----
+        public const int SiegeApproachStep = 20;    // per step a unit stands beyond its range from the known enemy tower
+        public const int SiegeWeakTower = 125;      // enemy tower Health at or below which it counts as weak
+        public const int SiegeWeakTowerHealth = 120; // extra per enemy tower Health while it is weak
+        public const int SiegeThreatRange = 3;      // known enemy units this close threaten the own tower
+        public const int SiegeDefendStep = 30;      // per step a defender stands beyond 1 from the own tower
+
         // ---- Efficiency (unspent Mana and Energy are lost at the turn end, T-01, T-05) ----
         public const int ManaSpent = 20;
         public const int EnergySpent = 5;

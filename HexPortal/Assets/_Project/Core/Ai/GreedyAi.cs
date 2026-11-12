@@ -346,6 +346,8 @@ namespace HexPortal.Core
                 }
             }
 
+            if (AiTuning.Siege) score += SiegeScore(s, ctx, own, enemies, ownTower, enemyTower);
+
             // Threat to the own tower.
             if (ownTower.IsPlaced)
                 foreach (var e in enemies)
@@ -410,6 +412,32 @@ namespace HexPortal.Core
             return score;
         }
 
+        /// <summary>AiTuning.Siege (study flag): push the known enemy tower while the own Portal is closed or the tower is weak;
+        /// fall back to defend while known enemies stand close to the own tower. The Bearer and Gatherers keep their own jobs.</summary>
+        static int SiegeScore(GameState s, Context ctx, List<Unit> own, List<Unit> enemies, Tower ownTower, Tower enemyTower)
+        {
+            int score = 0, threats = 0;
+            if (ownTower.IsPlaced)
+                foreach (var e in enemies)
+                    if (Hex.Distance(e.Pos, ownTower.Pos) <= AiWeights.SiegeThreatRange) threats++;
+            bool weak = enemyTower.Health <= AiWeights.SiegeWeakTower;
+            bool push = enemyTower.IsPlaced && (!ctx.PortalOpen || weak);
+            if (weak) score -= AiWeights.SiegeWeakTowerHealth * enemyTower.Health;
+            int defenders = 0;
+            foreach (var u in own)
+            {
+                if (u.Class == UnitClass.PortalBearer || u.Class == UnitClass.Gatherer) continue;
+                if (threats > 0 && defenders < threats && ownTower.IsPlaced)
+                {
+                    defenders++; // the first units in list order hold back, one per threat
+                    score -= AiWeights.SiegeDefendStep * Math.Max(0, Hex.Distance(u.Pos, ownTower.Pos) - 1);
+                }
+                else if (push)
+                    score -= AiWeights.SiegeApproachStep * Math.Max(0, Hex.Distance(u.Pos, enemyTower.Pos) - u.Def.MaxRange);
+            }
+            return score;
+        }
+
         /// <summary>U-40: steps from the Gatherer to the closest Rune or Wellspring no own Gatherer stands on (0 if none).</summary>
         static int GathererApproach(GameState s, Context ctx, Unit g)
         {
@@ -424,7 +452,7 @@ namespace HexPortal.Core
             return best == int.MaxValue ? 0 : best;
         }
 
-        /// <summary>W-01 Bearer escort (PM phase 3, v4.1 nimble Bearer), while the own Portal is open: known enemies on its way
+        /// <summary>W-01 Bearer escort (PM phase 3, v4.1 nimble Bearer; v4.2 it starts in front of the own tower, the whole way is scored), while the own Portal is open: known enemies on its way
         /// are hit or pushed away (they threaten it; own units are passed over) and the Portal is guarded.</summary>
         static int EscortScore(GameState s, Context ctx, List<Unit> own, List<Unit> enemies, bool hasBearer)
         {

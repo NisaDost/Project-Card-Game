@@ -115,6 +115,7 @@ Notes from M4 (still valid):
 - 2026-09-29 — `Tools/Core.Build` (netstandard2.1) is built by `dotnet test`, so Core API use that Unity doesn't have fails the test run.
 
 ## Session log
+- 2026-11-12 — (Dev 2) GDD v4.2: U-44 Bearer spawns on the free tower neighbour closest to the Portal (no tower → none). Tuning flags (default off): Sim --tower-health H, AI --ai-siege (AiTuning.Siege); contest metrics in Sim. 4×1000 study: median round 20 in all runs, W-02 ≤3.5% — towers are barely attacked; siege flag v1 made it worse. 623 green, PlayMode 63/65.
 - 2026-11-12 — (Dev 2) GDD v4.1. U-44 Bearer: spawns next to the own unit closest to the Portal (tower fallback), Move 3, nimble. Respawn uses the same rule; P-01 does not revive it; it takes Lava damage on spawn. Reviewer fixes:
   - C-18 push vs Flyer (a/b);
   - an Assassin on overwatch hits adjacent targets only;

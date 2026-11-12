@@ -6,7 +6,7 @@ using HexPortal.Core;
 namespace HexPortal.Sim
 {
     /// <summary>AI-vs-AI batch simulator (M5b).
-    /// Usage: Sim [--games N] [--seed S] [--a normal|easy] [--b normal|easy] [--first a|b] [--swap] [--parallel] [--json path]
+    /// Usage: Sim [--games N] [--seed S] [--a normal|easy] [--b normal|easy] [--first a|b] [--swap] [--parallel] [--json path] [--tower-health H] [--ai-siege]
     /// "a" and "b" are two AI configurations; --first chooses which one sits on seat A (A moves first, S-01); --swap plays
     /// every seed twice with the configurations on both seats (each keeps its own Rng); it cannot be combined with --first.
     /// Game i uses match seed S × 1,000,000 + i + 1, so --games is at most 1,000,000 and --seed at most
@@ -32,6 +32,8 @@ namespace HexPortal.Sim
                         case "--swap": o.Swap = true; break;
                         case "--parallel": o.Parallel = true; break;
                         case "--json": json = Next(); break;
+                        case "--tower-health": o.TowerHealth = int.Parse(Next()); break; // tuning study only
+                        case "--ai-siege": o.AiSiege = true; break;                     // tuning study only
                         default: throw new ArgumentException("Unknown argument " + args[i]);
                     }
                 }
@@ -40,7 +42,7 @@ namespace HexPortal.Sim
             catch (Exception e) when (e is ArgumentException || e is FormatException || e is OverflowException)
             {
                 Console.Error.WriteLine(e.Message);
-                Console.Error.WriteLine("Usage: Sim [--games N] [--seed S] [--a normal|easy] [--b normal|easy] [--first a|b] [--swap] [--parallel] [--json path]");
+                Console.Error.WriteLine("Usage: Sim [--games N] [--seed S] [--a normal|easy] [--b normal|easy] [--first a|b] [--swap] [--parallel] [--json path] [--tower-health H] [--ai-siege]");
                 return 1;
             }
 
