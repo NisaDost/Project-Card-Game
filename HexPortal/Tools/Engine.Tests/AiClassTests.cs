@@ -60,20 +60,17 @@ namespace HexPortal.Tests
         }
 
         [Test]
-        public void AI02_W01_EscortStepsOffTheBearersPath()
+        public void AI02_W01_U44_TheNimbleBearerJumpsOverItsEscortOntoThePortal()
         {
+            // v4.1: the Bearer passes over units (U-09), so own units on its way no longer need to step aside.
             var tb = PortalOpen(new TestBoard().Energy(A, 1).Mana(A, 0), A);
-            int bearer = tb.Unit(UnitClass.PortalBearer, A, H(0, 4));
-            int g = tb.Unit(UnitClass.Guardian, A, H(0, 2)); // on the straight way (0,3) (0,2) (0,1) (0,0)
+            int bearer = tb.Unit(UnitClass.PortalBearer, A, H(0, 3));
+            tb.Unit(UnitClass.Guardian, A, H(0, 2));
+            tb.Unit(UnitClass.Guardian, A, H(0, 1));
             var s = tb.Build();
-            s.GetUnit(bearer).ActedThisTurn = true;
             ExploreAll(s, A);
-            var c = Choose(s, A) as MoveCommand;
-            Assert.That(c, Is.Not.Null);
-            Assert.That(c.UnitId, Is.EqualTo(g));
-            Assert.That(new[] { H(0, 1), H(0, 3) }, Does.Not.Contain(c.Dest));
+            Assert.That(Choose(s, A), Is.EqualTo(new MoveCommand(A, bearer, Board.Portal)));
         }
-
         [Test]
         public void AI02_W01_HitsTheEnemyBearerHeadingForItsOpenPortal()
         {

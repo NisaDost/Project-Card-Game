@@ -34,9 +34,9 @@ namespace HexPortal.Core
             else
             {
                 canStop = h => visible.Contains(h) && IsEmpty(state, h);
-                // U-09: the Rider passes through units and towers of either side, never rock or Void. It still stops only on empty cells.
+                // U-09: the Rider (and the nimble Bearer, U-44 v4.1) passes through units and towers of either side, never rock or Void. It still stops only on empty cells.
                 // U-43: every ground unit may pass through a cell held only by a Flyer (of either side), never stop there.
-                canPass = unit.Class == UnitClass.Rider
+                canPass = unit.Class == UnitClass.Rider || unit.Class == UnitClass.PortalBearer
                     ? h => visible.Contains(h) && state.Map.IsPassable(h)
                     : h => visible.Contains(h) && state.Map.IsPassable(h) && state.TowerAt(h) == null
                            && (state.UnitAt(h) == null || state.UnitAt(h).Class == UnitClass.Flyer);

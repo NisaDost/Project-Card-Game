@@ -137,7 +137,7 @@ namespace HexPortal.Tests
         [Test]
         public void V12_AnOwnTorchIsNotPlacedTwiceOnTheSameCell()
         {
-            // Interim (GDD silent): a second own torch on a torch cell is not offered.
+            // V-12 (v4.0): a second own torch on a torch cell is not offered.
             var b = new TestBoard().Mana(A, 2);
             int g = b.Unit(UnitClass.Guardian, A, H(0, 3));
             var s = b.Build();

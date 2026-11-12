@@ -142,7 +142,7 @@ namespace HexPortal.Core
             events.Add(new EffectApplied(u.Id, d.Id));
         }
 
-        /// <summary>C-18: up to <paramref name="cells"/> steps in one straight direction, stopping before a unit (even one
+        /// <summary>C-18: up to <paramref name="cells"/> steps in one straight direction (v4.0 Flyer rules (a)/(b) inline), stopping before a unit (even one
         /// the pusher cannot see: V-11 physical collision), a tower, Mountain, River, Void or the board edge. The Portal is fine.
         /// v4.0: a push stopped by such an obstacle deals PushCollisionDamage to the pushed unit (U-20: Shield applies),
         /// also when it is blocked at once (0 cells, interim: the GDD names no exception). A push that moves the unit breaks
@@ -152,13 +152,22 @@ namespace HexPortal.Core
         {
             var from = u.Pos;
             var pos = from;
-            bool hit = false;
+            bool hit = false, flyer = u.Class == UnitClass.Flyer;
+            var cur = from;
             for (int k = 0; k < cells; k++)
             {
-                var next = pos.Neighbor(dir);
-                if (!Movement.IsEmpty(state, next)) { hit = true; break; }
-                pos = next;
+                var next = cur.Neighbor(dir);
+                var on = state.UnitAt(next);
+                bool open = flyer
+                    // C-18 (a): a pushed Flyer goes over River and Lava; Mountain, units, towers, Void and the edge stop it.
+                    ? state.Map.IsPlayable(next) && state.Map.Get(next).Marker != Marker.Mountain && on == null && state.TowerAt(next) == null
+                    // C-18 (b): a pushed ground unit passes under a cell held only by a Flyer, but never stops there.
+                    : state.Map.IsPassable(next) && state.TowerAt(next) == null && (on == null || on.Class == UnitClass.Flyer);
+                if (!open) { hit = true; break; }
+                cur = next;
+                if (state.UnitAt(cur) == null) pos = cur;
             }
+            if (cur != pos) hit = true; // (b): the last cell would be a Flyer's: stop one cell earlier, with the collision
             u.Pos = pos; // before the event: the filter expects the unit on its stop cell (From == To for 0 cells)
             events.Add(new UnitPushed(u.Id, from, pos));
             if (hit)

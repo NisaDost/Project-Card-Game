@@ -62,7 +62,6 @@ namespace HexPortal.Core
         public const int BesiegerTowerApproach = 25; // U-41: per step from a Besieger to the known enemy tower
 
         // ---- Bearer escort (W-01, PM phase 3) ----
-        public const int BearerPathOwn = 400;       // own non-Bearer unit on the Bearer's way to the open Portal
         public const int BearerPathEnemy = 600;     // known enemy unit on that way (attack or push it)
         public const int PortalGuard = 150;         // own unit next to the own open Portal (at most PortalGuards)
         public const int PortalGuards = 2;

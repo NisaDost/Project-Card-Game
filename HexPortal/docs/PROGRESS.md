@@ -17,14 +17,31 @@ Milestone definitions and "done" criteria: GDD §17.
 | M7 Demo polish (Faz 2) | ◐ Partly done | Done: animations (M7b), plan arrows (M7e), procedural low-poly visuals (M7a), tutorial (M7d). Sound deferred to M8 |
 | M8 Art phase | ⏳ Later | UI design, character names/models and sounds replaced via `ArtCatalog.cs`; rules/stats unchanged. Starts when user tests and bug fixes calm down |
 
-## Handoff (2026-11-11)
+## Handoff (2026-11-12)
 
-**State:** GDD v4.0 (with reviewer clarifications, 2ca0cb0) — the master copy is `C:\Users\Dev\Documents\GDD.md`, kept identical to `docs/GDD.md`. Code at 41b09df (v4.0 phase 3): 607 engine tests green, PlayMode 63/65 (2 seed-sampling tests skipped), console 0 errors. Working tree clean. No push.
+**State:** GDD v4.1 (6cf9a9c); the master copy is `C:\Users\Dev\Documents\GDD.md`, kept identical to `docs/GDD.md`. The code implements v4.1: the Portal Bearer spawns next to the own unit closest to the Portal (or next to the tower if that unit has no free neighbour), has Move 3 and is nimble. All v4.0 reviewer clarifications are applied. 623 engine tests green, PlayMode 63/65 (2 seed-sampling tests skipped), console 0 errors. Working tree clean. No push.
 
-**Pending (waiting for the user):**
-1. Apply the v4.0 reviewer clarifications that are in the GDD but not yet in code: Bearer is not revived by P-01 and takes Lava damage on spawn; no second torch on the same cell; push vs Flyer (C-18: a pushed Flyer passes river/lava; a pushed ground unit passes under a Flyer but cannot stop on its cell); Assassin does not leap on overwatch (adjacent only); missing leak tests (Assassin landing seen by the defender, torch-out notice, hidden Flyer pass-through); thin tests (U-40, U-41 stacking, push into lava).
-2. Portal balance decision from the user. Sim 1×1000 at 41b09df: A 47.2%, W-01 17.1%, median round 20, 80% of games reach round 20; the Bearer rarely reaches the Portal. PM proposal to the user: Bearer spawns next to the friendly unit closest to the Portal, and moves like a Rider (Move 3, passes units). Optional: only Bearers may stop on the Portal.
-3. Device-check notes from phase 3: overlapping stat tags when units stand close; glyphs ♠ †; Assassin landing hint missing on move-attack.
+**Sim 1×1000 (v4.1):** A 55.7% (CI 52.6–58.8, slightly above the 45–55 target), median round 10, 20.7% reach round 20, W-01 79.6%, max AI decision 113 ms. Compared with v4.0: W-01 17%, median round 20.
+
+**Open (waiting for the user / PM):**
+1. Human test of v4.1 on the device.
+2. Optional rule "only Bearers may stop on the Portal" (not decided).
+3. Quest redesign (announced by the user).
+4. Seat A is back above 55% now that the Portal works again; revisit with the human tests.
+5. Device-check notes:
+   - stat tags overlap when units stand close;
+   - the ♠ and † glyphs;
+   - no Assassin landing hint on move-attack;
+   - floating labels overlap on a double heal.
+6. M8 art phase later.
+
+**Dev decisions for v4.1 where the GDD is silent (please confirm):**
+- Bearer spawn cell: a free cell next to any of the own units tied for closest to the Portal. Ties are broken by distance to the Portal, then by board index as the owner sees the board.
+- If the closest unit is boxed in, the Bearer goes straight to a cell next to the tower; the next-closest unit is not tried.
+- The Bearer never spawns on the Portal itself.
+- The "own unit" used for the spawn rule may be any unit except the Bearer, Flyers included.
+- The spawn cell must be free for a ground unit, so Lava is allowed.
+- Accepted inference: the spawn cell shows where the owner's front unit stands. The Leak B actor-side scramble skips that case.
 
 **How work runs now (user rules):**
 - The user talks only to the **HexPortal PM** session; Dev sessions report to the PM via SendMessage and do not write summaries to the user. If no PM session exists, ask the user directly.
@@ -98,6 +115,13 @@ Notes from M4 (still valid):
 - 2026-09-29 — `Tools/Core.Build` (netstandard2.1) is built by `dotnet test`, so Core API use that Unity doesn't have fails the test run.
 
 ## Session log
+- 2026-11-12 — (Dev 2) GDD v4.1. U-44 Bearer: spawns next to the own unit closest to the Portal (tower fallback), Move 3, nimble. Respawn uses the same rule; P-01 does not revive it; it takes Lava damage on spawn. Reviewer fixes:
+  - C-18 push vs Flyer (a/b);
+  - an Assassin on overwatch hits adjacent targets only;
+  - no second torch on the same cell;
+  - leak tests for the Assassin landing, the torch-out notice and a hidden Flyer;
+  - U-40/U-41/B-16 tests.
+  The AI escort is adapted (the Bearer jumps over its escort). 623 green, PlayMode 63/65 (2 skipped). Sim 1×1000: A 55.7%, median round 10, 20.7% reach round 20, W-01 79.6%, max decision 113 ms.
 - 2026-10-09 — (Dev 2) GDD v4.0 phase 3: U-40 Gatherer (Rune +1 Mana / Wellspring +1 Energy, Gatherer only), U-41 Besieger (tower 50 + U-20 bonuses), U-42 Assassin (melee leap 1–4, returns on kill, else nearest free cell next to target), U-43 Flyer (passes terrain/units, stops on river/lava, immune to melee), 54-card pool, 6 dealt incl. a Gatherer. AI: Bearer escort (A/B: W-01 16.7% vs 12.7%), new-class scoring, AI-05 max 634 ms (Sim on server GC). Client: graybox models, teal river, Assassin landing hint, Besieger tower damage. 607 green, PlayMode 63/65 (2 skipped). Sim 1×1000: A 47.2%, median round 20, W-01 17.1%, 80% reach round 20.
 - 2026-10-09 — (Dev 2) GDD v4.0 phase 2: D-05 turn-start + 1-Mana manual Market refresh (also before the draw), C-18 collision 20 (also 0-cell push), Mountain/River/Lava (B-14…B-16; river in TwoCorridors, lava in RockyRing; lava only on stop + owner turn end, no Q-12), V-12 torches (leak-tested), W-01/U-44 Portal Bearer (spawn next to tower closest to Portal, respawn next own turn start, no P-01). Client: refresh/torch buttons, river/lava tiles, Bearer model, marker enum alias fix. Validity 99.2/99.2/98.8/98.0%. 580 green, PlayMode 59/61 (2 skipped). Sim 1×1000: A 52.1%, W-01 31.3%, median round 20 (AI can't escort the Bearer; phase 3), max AI decision 1.2 s.
 - 2026-10-09 — (Dev 2) GDD v4.0 phase 1: compact HUD (corner chips, thumb-zone actions, ≥48 dp targets), Screen.safeArea inset, fixed card rows (no overlap), "Kart çek" call + "El dolu" notice, T-11/AI-06 pre-pick removed (Market off on the opponent's turn), V-04 home zone only (template rock/Void fogged, PlayableCells public for framing), U-31 rest +10, per-class obstacle tests (U-07 was already correct). 539 green, PlayMode 56/57 (1 skipped).

@@ -500,7 +500,9 @@ namespace HexPortal.Tests
                 TowerNoEntry = h => TowerReach(h) || NearMage(h),
                 MoveTraps = false, // C-32, C-33: trap stops are the listed exception
                 Overwatch = false, // U-28: hidden overwatch still fires
-                MoveUnits = !couldTrigger && !mapResolve, // U-27/U-28 with V-11: whether a shot fires depends on the shooter side's sight
+                MoveUnits = !couldTrigger && !mapResolve // U-27/U-28 with V-11: whether a shot fires depends on the shooter side's sight
+                    // U-44 v4.1 (accepted inherent inference): the observer's Bearer appears next to its unit closest to the Portal.
+                    && !(turnEnd && (before.GetProgress(observer).BearerPending || (roundEnd && !before.GetProgress(observer).BearerGranted))),
                 UnitState = !roundLimit,
                 KeepUnit = u => u.OnOverwatch                  // U-28
                     || Home(u.Pos)                             // C-21 candidates, P-01 return cells

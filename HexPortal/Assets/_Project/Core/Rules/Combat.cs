@@ -197,7 +197,7 @@ namespace HexPortal.Core
                     state.RemoveUnit(u);
                     Quests.OnUnitDied(state, u, sourcePlayer, died.ViewFor(sourcePlayer) != null); // Q-12, Q-16 (hidden until judged)
                     if (u.Class == UnitClass.PortalBearer) Win.OnBearerDied(state, u); // U-44
-                    else Passives.OnUnitDied(state, u);                                // P-01 (interim: never the Bearer)
+                    else Passives.OnUnitDied(state, u);                                // P-01 never revives the Bearer (U-44 v4.0)
                     Pools.DeathDraw(state, u.Owner, events);
                 }
                 return;

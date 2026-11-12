@@ -33,8 +33,8 @@ namespace HexPortal.Core
             }
         }
 
-        /// <summary>U-44: a pending Bearer appears on the free cell next to the own tower (Movement.IsEmpty) that is closest to
-        /// the Portal; ties: Board.Cells order as the owner sees the board (B-05, interim tie-break; the GDD gives none).
+        /// <summary>U-44: a pending Bearer appears on the BearerCell (v4.1: next to the own unit closest to the Portal, else the tower);
+        /// P-01 never revives it (Combat).
         /// No free cell: it waits for a later own turn start. After a death it returns only at a later own turn start (like
         /// P-01, v2.10). It cannot act in the turn it appears (U-44). The arrival resolves the cell (torch, trap, Lava, P-06)
         /// but never tower or overwatch shots (like P-01).</summary>
@@ -53,21 +53,34 @@ namespace HexPortal.Core
             Traps.ResolveArrival(state, u, events);
         }
 
-        /// <summary>U-44 placement (see SpawnBearer), or null.</summary>
+        /// <summary>U-44 placement (see SpawnBearer), or null. v4.1: a free cell next to the own unit closest to the Portal
+        /// (several at the same distance: the cells next to any of them); if none of them has a free cell, next to the tower.
+        /// Cells: Movement.IsEmpty and not the Portal (interim, like T-07); ties: closest to the Portal, then the lowest
+        /// Board.Cells index as the owner sees the board (B-05).</summary>
         public static Hex? BearerCell(GameState state, PlayerId p)
         {
-            var tower = state.GetTower(p);
+            int unitDist = int.MaxValue;
+            foreach (var u in state.Units)
+                if (u.Owner == p && u.Class != UnitClass.PortalBearer) unitDist = System.Math.Min(unitDist, Hex.Distance(u.Pos, Board.Portal));
             Hex? best = null;
             int bestDist = int.MaxValue, bestIndex = int.MaxValue;
+            foreach (var u in state.Units)
+                if (u.Owner == p && u.Class != UnitClass.PortalBearer && Hex.Distance(u.Pos, Board.Portal) == unitDist)
+                    Consider(state, p, u.Pos, ref best, ref bestDist, ref bestIndex);
+            if (best == null) Consider(state, p, state.GetTower(p).Pos, ref best, ref bestDist, ref bestIndex);
+            return best;
+        }
+
+        static void Consider(GameState state, PlayerId p, Hex center, ref Hex? best, ref int bestDist, ref int bestIndex)
+        {
             for (int d = 0; d < 6; d++)
             {
-                var h = tower.Pos.Neighbor(d);
-                if (!Movement.IsEmpty(state, h)) continue;
+                var h = center.Neighbor(d);
+                if (h == Board.Portal || !Movement.IsEmpty(state, h)) continue;
                 int dist = Hex.Distance(h, Board.Portal);
                 int index = Board.IndexOf(p == PlayerId.A ? h : h.Mirror());
                 if (dist < bestDist || (dist == bestDist && index < bestIndex)) { best = h; bestDist = dist; bestIndex = index; }
             }
-            return best;
         }
 
         /// <summary>U-44, U-22: the Bearer died; it returns at a later own turn start.</summary>

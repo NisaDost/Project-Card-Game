@@ -49,3 +49,8 @@ Short, dated technical notes that are not in `docs/PROGRESS.md`. PROGRESS holds 
   - stale comments: `Catalog.cs` LavaDamage, `Turn.cs` B-12;
   - a PROGRESS note on the accepted Assassin landing inference.
 - These are applied together with the user's Portal balance decision.
+
+## 2026-11-12 (v4.1)
+- After `unity open`, the Editor is not focused and the PlayMode UI suite fails with "taps not arriving" (24 failures). Ask the user to click the Editor window once, then rerun. That produced all green.
+- The "Pending at 41b09df" list above is DONE as of v4.1. Accepted inferences added to the Leak B scramble: the Bearer spawn cell (it shows the owner's front unit) and the Assassin landing cell (V-11 physical exception).
+- An app restart kills background agents. Resume one with SendMessage to its id; its transcript and its uncommitted work in the tree survive.

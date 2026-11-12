@@ -424,8 +424,8 @@ namespace HexPortal.Core
             return best == int.MaxValue ? 0 : best;
         }
 
-        /// <summary>W-01 Bearer escort (PM phase 3), while the own Portal is open: keep the Bearer's way clear (own units off it,
-        /// known enemies on it hit or pushed away) and guard the Portal (own units next to it, known enemies kept away).</summary>
+        /// <summary>W-01 Bearer escort (PM phase 3, v4.1 nimble Bearer), while the own Portal is open: known enemies on its way
+        /// are hit or pushed away (they threaten it; own units are passed over) and the Portal is guarded.</summary>
         static int EscortScore(GameState s, Context ctx, List<Unit> own, List<Unit> enemies, bool hasBearer)
         {
             int score = 0, guards = 0;
@@ -455,7 +455,7 @@ namespace HexPortal.Core
                 }
                 var on = s.UnitAt(c);
                 if (on == null || on.Id == bearer.Id || c == Board.Portal) continue; // the Portal itself is scored above
-                score -= on.Owner == ctx.Me ? AiWeights.BearerPathOwn : AiWeights.BearerPathEnemy;
+                if (on.Owner != ctx.Me) score -= AiWeights.BearerPathEnemy; // U-44 v4.1: nimble, own units no longer block its way
             }
             return score;
         }

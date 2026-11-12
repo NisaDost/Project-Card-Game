@@ -6,7 +6,7 @@ namespace HexPortal.Core
     /// <summary>V-12 (v4.0) torches. A torch keeps the cells within Catalog.TorchSight Visible to its owner (Visibility),
     /// costs TorchCost Mana, uses no action or Energy, at most TorchesPerUnitPerTurn per unit per turn, at most
     /// MaxTorchesPerPlayer per player (a new one puts out the oldest), and goes out when an enemy unit stops on its cell.
-    /// Interim (not in the GDD): a unit may not place a torch on a cell that already holds an own torch.</summary>
+    /// V-12: a unit may not place a torch on a cell that already holds an own torch.</summary>
     public static class Torches
     {
         public static int ActiveCount(GameState state, PlayerId owner)

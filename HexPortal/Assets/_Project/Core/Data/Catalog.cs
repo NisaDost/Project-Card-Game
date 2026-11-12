@@ -21,7 +21,7 @@ namespace HexPortal.Core.Data
         public const int SpecialTileRowMin = 3;      // B-25 (v3.3), GDD rows (1-based) of the upper half: axial r = -5
         public const int SpecialTileRowMax = 5;      // B-25 (v3.3): axial r = -3
         public const int BiomeAttackBonus = 5;       // B-10, U-20
-        public const int LavaDamage = 20;            // B-16 (v4.0): entering Lava and ending the own turn on it
+        public const int LavaDamage = 20;            // B-16 (v4.0): a ground unit stopping on Lava (move, push, deploy, spawn) and ending the own turn on it; passing over is free
 
         /// <summary>B-25: biome minimum for a template with <paramref name="playableUpperCells"/> playable non-rock upper cells.</summary>
         public static int MinCellsPerBiome(int playableUpperCells) => playableUpperCells * BiomeMinPercent / 100;
@@ -68,9 +68,9 @@ namespace HexPortal.Core.Data
         public const int DeathDrawCount = 1;         // U-23
         public const int RestHealAmount = 10;         // U-31 Dinlenme (v4.0)
 
-        /// <summary>U-44 (v4.0) Portal Bearer: not a card (no Cost, no biome), not in Units/CharacterCards.</summary>
+        /// <summary>U-44 Portal Bearer: not a card (no Cost, no biome), not in Units/CharacterCards. v4.1: Move 3, nimble like the Rider (U-09, Movement).</summary>
         public static readonly UnitDef PortalBearer =
-            new UnitDef("U-44", UnitClass.PortalBearer, 0, 10, 80, 2, 2, RangeKind.Adjacent, 1, 1);
+            new UnitDef("U-44", UnitClass.PortalBearer, 0, 10, 80, 3, 2, RangeKind.Adjacent, 1, 1);
 
         //                                        hp  atk min max sight move
         public static readonly TowerDef Tower = new TowerDef(250, 30, 1, 2, 2, 0); // U-06 (v3.4)
