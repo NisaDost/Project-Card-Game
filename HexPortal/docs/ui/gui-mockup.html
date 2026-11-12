@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>HexPortal GUI taslağı</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root{--bg:#141820;--panel:#1f2633;--panel2:#273042;--line:#3a4558;--txt:#eef2f8;--mut:#9aa6b8;
+        --me:#3d8bff;--op:#e5484d;--mana:#4aa3ff;--en:#f5c542;--ok:#3fbf6f;--warn:#f59e0b}
+  html,body{margin:0;background:#0c0f14;color:var(--txt);font-family:system-ui,Segoe UI,Roboto,sans-serif}
+  .wrap{max-width:1280px;margin:16px auto;padding:0 16px}
+  .screen{position:relative;width:100%;aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 45%,#22303f 0%,#141820 60%,#0b0e13 100%);
+          border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  svg.board{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:58%;height:auto}
+  .plate{position:absolute;display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);
+         border-radius:40px 14px 14px 40px;padding:6px 14px 6px 6px}
+  .av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:22px}
+  .num{font-size:22px;font-weight:700}.sm{font-size:11px;color:var(--mut)}
+  .dots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;background:#3a4558}
+  .dots i.ok{background:var(--ok)}.dots i.no{background:var(--op)}
+  .gauge{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;border:3px solid}
+  .bar{height:5px;border-radius:3px;background:#323c4e;width:110px;margin-top:4px;overflow:hidden}.bar b{display:block;height:100%;background:var(--ok)}
+  .top{position:absolute;top:2.2%;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);
+       border-radius:12px;padding:6px 16px;display:flex;gap:16px;align-items:center;font-size:14px}
+  .pill{padding:3px 10px;border-radius:999px;background:var(--me);font-weight:700}
+  .event{position:absolute;top:10%;left:50%;transform:translateX(-50%);font-size:12px;background:#3b2a12;color:#ffd38a;border-radius:8px;padding:3px 10px}
+  .sys{position:absolute;top:2.2%;right:1.6%;display:flex;gap:8px}
+  .ib{width:40px;height:40px;border-radius:10px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-size:18px}
+  .hint{position:absolute;bottom:25%;left:50%;transform:translateX(-50%);background:rgba(20,24,32,.85);border:1px solid var(--line);
+        padding:6px 16px;border-radius:999px;font-size:14px}
+  .hand{position:absolute;bottom:-3%;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:flex-end}
+  .card{width:74px;height:104px;border-radius:9px;background:#e9e3d6;color:#1b1f27;position:relative;box-shadow:0 4px 10px #0008;border:3px solid #9aa6b8}
+  .card .c{position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:50%;background:var(--mana);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+  .card .n{position:absolute;bottom:22px;width:100%;text-align:center;font-size:11px;font-weight:700}
+  .card .ic{position:absolute;top:22px;width:100%;text-align:center;font-size:26px}
+  .card.big{transform:translateY(-22px) scale(1.12);border-color:var(--me)}
+  .sep{width:2px;height:70px;background:#ffffff22;margin:0 6px;border-radius:2px}
+  .grp{position:absolute;bottom:13.5%;font-size:10px;color:var(--mut)}
+  .act{position:absolute;right:1.6%;bottom:3%;display:flex;align-items:flex-end;gap:10px}
+  .market{width:84px;height:84px;border-radius:14px;background:var(--panel2);border:2px solid var(--warn);display:grid;place-items:center;text-align:center;font-size:12px}
+  .end{width:120px;height:110px;background:var(--ok);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);display:grid;place-items:center;font-weight:800;font-size:16px;color:#08210f}
+  .detail{position:absolute;right:1.6%;top:16%;width:20%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .detail h4{margin:0 0 6px;font-size:15px}.row{display:flex;gap:8px;margin:6px 0}
+  .stat{flex:1;background:var(--panel2);border-radius:10px;padding:6px;text-align:center}.stat b{display:block;font-size:20px}
+  .tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;background:#2f3a4f;margin:2px 2px 0 0}
+  .legend{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;font-size:13px;color:var(--mut)}
+  .legend b{color:var(--txt)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2 style="margin:6px 0 10px">HexPortal — yatay GUI taslağı (onay için, uygulanmadı)</h2>
+  <div class="screen" id="s">
+    <svg class="board" id="board" viewBox="-230 -205 460 410"></svg>
+
+    <!-- 1 Rakip plakası -->
+    <div class="plate" style="left:1.6%;top:2.2%">
+      <div class="av" style="background:#3a1e22;border:3px solid var(--op)">♜</div>
+      <div><div class="num" style="color:#ff8b8f">♜ 230</div><div class="sm">El 5 · Görev <span class="dots"><i class="ok"></i><i></i><i></i></span></div></div>
+      <div class="sm" style="margin-left:6px">⛩ kapalı</div>
+    </div>
+
+    <!-- 2 Tur şeridi -->
+    <div class="top"><span>Raunt <b>6</b></span><span class="pill">Senin turun</span><span>⏱ 0:24</span></div>
+    <div class="event">Olay 7. rauntta: Deprem (vurgulu karolar)</div>
+
+    <!-- 3 Sistem -->
+    <div class="sys"><div class="ib">☰</div><div class="ib">⏸</div></div>
+
+    <!-- 4 Oyuncu plakası -->
+    <div class="plate" style="left:1.6%;bottom:3%;border-radius:40px 14px 14px 40px">
+      <div class="av" style="background:#162a47;border:3px solid var(--me)">♜</div>
+      <div><div class="num" style="color:#8fbaff">♜ 250</div>
+        <div class="sm">Görevler</div><div class="bar"><b style="width:100%"></b></div><div class="bar"><b style="width:50%"></b></div><div class="bar"><b style="width:10%"></b></div>
+      </div>
+      <div class="gauge" style="border-color:var(--mana);color:var(--mana)">4</div>
+      <div class="gauge" style="border-color:var(--en);color:var(--en)">3</div>
+    </div>
+
+    <!-- 6 Talimat -->
+    <div class="hint">🎯 Okçu seçili — saldırmak için kırmızı hedefe, ilerle-saldır için turuncu hedefe dokun</div>
+
+    <!-- 5 El -->
+    <div class="grp" style="left:33%">Tuzak</div><div class="grp" style="left:46%">Karakter</div><div class="grp" style="left:60%">Buff / Debuff</div>
+    <div class="hand">
+      <div class="card"><div class="c">1</div><div class="ic">✹</div><div class="n">Diken</div></div>
+      <div class="sep"></div>
+      <div class="card"><div class="c">3</div><div class="ic">🛡</div><div class="n">Muhafız</div></div>
+      <div class="card big"><div class="c">2</div><div class="ic">🏹</div><div class="n">Okçu</div></div>
+      <div class="card"><div class="c">2</div><div class="ic">⛏</div><div class="n">Toplayıcı</div></div>
+      <div class="sep"></div>
+      <div class="card"><div class="c">1</div><div class="ic">⚔</div><div class="n">Öfke</div></div>
+      <div class="card"><div class="c">2</div><div class="ic">☠</div><div class="n">Zehir</div></div>
+    </div>
+
+    <!-- 7 Aksiyon kümesi -->
+    <div class="act">
+      <div class="market">🂠<br><b>Kart çek</b><span class="sm">Pazar · Yenile 1</span></div>
+      <div class="end">Turu<br>Bitir</div>
+    </div>
+
+    <!-- 8 Detay paneli -->
+    <div class="detail">
+      <h4>🏹 Okçu (Orman)</h4>
+      <div class="row"><div class="stat"><span class="sm">Can</span><b style="color:#7ee2a0">80</b></div><div class="stat"><span class="sm">Saldırı</span><b>25</b></div></div>
+      <div class="row"><div class="stat"><span class="sm">Hareket</span><b>2</b></div><div class="stat"><span class="sm">Menzil</span><b>1–3</b></div></div>
+      <div><span class="tag">⚔ Öfke +15 · 2 tur</span><span class="tag">🌲 biyom +5</span></div>
+      <div class="sm" style="margin-top:8px">Hedef: Rakip Süvari — 100 Can → <b style="color:#ff8b8f">60</b></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div><b>1 Sol üst:</b> rakip plakası (kule Canı, el, görev ✓/✗, Portal durumu)</div>
+    <div><b>2 Üst orta:</b> raunt, kimin turu, süre; olay duyurusu altında</div>
+    <div><b>3 Sağ üst:</b> günlük ve duraklat (küçük)</div>
+    <div><b>4 Sol alt:</b> oyuncu plakası; Mana (mavi) ve Enerji (sarı) yuvarlak sayaç; görev çubukları</div>
+    <div><b>5 Alt orta:</b> el yelpazesi, 3 grup, seçili kart büyür</div>
+    <div><b>6 Elin üstü:</b> tek satır talimat ("şimdi ne yapmalı")</div>
+    <div><b>7 Sağ alt:</b> Pazar düğmesi (çekmece açar) + büyük altıgen Turu Bitir</div>
+    <div><b>8 Sağ:</b> seçili birim/kart detayı ve hedef önizlemesi</div>
+    <div><b>Tahta:</b> yalnızca Can rozeti + takım halkası; mavi hareket, kırmızı saldırı, turuncu ilerle-saldır</div>
+  </div>
+</div>
+<script>
+(function(){
+  const svg=document.getElementById('board'),R=6,s=17.5,ns='http://www.w3.org/2000/svg';
+  const col=[ '#4f9d5c','#d9a441','#cfe3ee'];
+  function hexPts(x,y){let p=[];for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);p.push((x+s*.96*Math.cos(a)).toFixed(1)+','+(y+s*.96*Math.sin(a)).toFixed(1));}return p.join(' ');}
+  function rnd(q,r){const v=Math.sin(q*12.9898+r*78.233)*43758.5453;return v-Math.floor(v);}
+  const move=new Set(['-1,2','0,2','-2,3','1,1','-1,1']),atk=new Set(['0,0','1,-1']),mv=new Set(['2,-1']);
+  for(let q=-R;q<=R;q++)for(let r=-R;r<=R;r++){const t=-q-r;if(Math.abs(t)>R)continue;
+    const x=s*Math.sqrt(3)*(q+r/2),y=s*1.5*r;const k=q+','+r;
+    let fill=col[Math.floor(rnd(Math.abs(q)+.3,Math.abs(r)+.7)*3)];
+    if(r<-2)fill='#2a3140';                       // sis (keşfedilmemiş)
+    if(q===0&&r===0)fill='#c45ad8';               // Portal
+    if((q===3&&r===-1)||(q===-3&&r===1))fill='#6b6f78'; // dağ
+    const p=document.createElementNS(ns,'polygon');p.setAttribute('points',hexPts(x,y));p.setAttribute('fill',fill);
+    p.setAttribute('stroke',move.has(k)?'#3d8bff':atk.has(k)?'#e5484d':mv.has(k)?'#f59e0b':'#0e1117');
+    p.setAttribute('stroke-width',(move.has(k)||atk.has(k)||mv.has(k))?3:1.2);svg.appendChild(p);}
+  function unit(q,r,c,hp,ic){const x=s*Math.sqrt(3)*(q+r/2),y=s*1.5*r;
+    const g=document.createElementNS(ns,'g');g.innerHTML=`<circle cx="${x}" cy="${y}" r="10" fill="#151a22" stroke="${c}" stroke-width="2.5"/>
+      <text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" fill="#fff">${ic}</text>
+      <rect x="${x-9}" y="${y+9}" width="18" height="9" rx="4" fill="${c}"/><text x="${x}" y="${y+16}" text-anchor="middle" font-size="7.5" fill="#fff" font-weight="700">${hp}</text>`;svg.appendChild(g);}
+  unit(-1,3,'#3d8bff',80,'🏹');unit(0,3,'#3d8bff',140,'🛡');unit(-2,5,'#3d8bff',250,'♜');unit(1,2,'#3d8bff',70,'⛏');
+  unit(0,0,'#e5484d',100,'🐎');unit(1,-1,'#e5484d',60,'🕊');
+})();
+</script>
+</body>
+</html>

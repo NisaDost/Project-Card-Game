@@ -12,6 +12,9 @@ Durable memory for the PM role. Decisions themselves live in the GDD changelog a
 - Unrequested packages are removed (Unity IAP appeared from the Editor once; user: "ben eklemedim, kaldırın").
 
 ## Design direction (rationale)
+- **Match target (user, 2026-11-12):** ~10 min with a real player and **contested**; shorter matches/fewer rounds were NOT wanted. Portal and tower wins roughly equal; the player should pick Portal or tower push depending on the situation; tower defence matters (no tower → no Bearer → loss).
+- **Bearer spawns in front of its own tower** and must cross the tower–Portal path (user corrected v4.1's frontline spawn, 2026-11-12). Move 3 + nimble kept.
+- **GUI:** the user shared reference GUIs (Faeria, Tails of Iron-like hex tactics, a mobile hex RPG, a colony card game). Before any GUI implementation, the PM delivers a pros/cons table, a plan and a mockup for approval.
 - **Art phase (M8) later**: UI, character names/models and sounds will be replaced; rules and stats stay. Never assume which class becomes what (the user's "Mage → Llama" was only an example). Sound waits for M8.
 - **Balance is decided after human tests**, not from the greedy AI alone (user, 2026-10-01). Sim is a signal; the AI is one-step greedy and plays the Portal badly.
 - **Landscape** only (user, 2026-09-30). Board is a **hexagon**, not long/thin; the user wants reaching the Portal to be hard and maps to vary (4 templates).
