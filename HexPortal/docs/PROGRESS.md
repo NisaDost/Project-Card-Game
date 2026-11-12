@@ -35,7 +35,7 @@ Milestone definitions and "done" criteria: GDD §17.
    - floating labels overlap on a double heal.
 6. M8 art phase later.
 
-**Dev decisions for v4.1 where the GDD is silent (please confirm):**
+**Dev decisions for v4.1 where the GDD is silent — confirmed by PM (2026-11-12).** Possible later refinement: when the closest unit is boxed in, try the next-closest units before falling back to the tower.
 - Bearer spawn cell: a free cell next to any of the own units tied for closest to the Portal. Ties are broken by distance to the Portal, then by board index as the owner sees the board.
 - If the closest unit is boxed in, the Bearer goes straight to a cell next to the tower; the next-closest unit is not tried.
 - The Bearer never spawns on the Portal itself.
