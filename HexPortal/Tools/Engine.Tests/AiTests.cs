@@ -609,7 +609,7 @@ namespace HexPortal.Tests
             var s = tb.Build();
             var c = Choose(s, A) as MoveCommand;
             Assert.That(c, Is.Not.Null);
-            Assert.That((c.UnitId, Hex.Distance(c.Dest, Board.Portal)), Is.EqualTo((bearer, 2)));
+            Assert.That((c.UnitId, Hex.Distance(c.Dest, Board.Portal)), Is.EqualTo((bearer, 4 - Catalog.PortalBearer.Move)));
         }
 
         [Test]

@@ -17,13 +17,38 @@ Milestone definitions and "done" criteria: GDD §17.
 | M7 Demo polish (Faz 2) | ◐ Partly done | Done: animations (M7b), plan arrows (M7e), procedural low-poly visuals (M7a), tutorial (M7d). Sound deferred to M8 |
 | M8 Art phase | ⏳ Later | UI design, character names/models and sounds replaced via `ArtCatalog.cs`; rules/stats unchanged. Starts when user tests and bug fixes calm down |
 
-## ⚠ WORK IN PROGRESS — read first (2026-11-12, PM)
+## ⚠ WORK IN PROGRESS — read first (2026-11-20, Dev)
 
-**Last stable commit: d0912b9** (GDD v4.2, Bearer spawns in front of own tower; tuning flags off). The v4.3 work is committed as WIP on branch **wip/v4.3** (020c4ae, not merged to main) — do not build from it, do not discard it:
-- Done in the tree: GDD v4.3 copied (Tower Health 200, Q-14 threshold 140, U-30 tower 6–8 hits); Catalog + tests updated; ArtCatalog texts now built from Catalog (+2 tests passing). Unity compiles with 0 errors. Targeted engine tests green; full engine run not repeated.
-- Not done: (1) **UI regression suite is red** (24 touch tests: taps don't arrive, even after the user focused the Editor) — find out whether it is focus/Editor state or a real regression (compare against d0912b9). (2) Make the two AI flags (siege + portal) the default and remove the flags — `AI02_DefendsItsTowerWhenThreatened` failed with them on; fix the AI/test. (3) `Tools/Sim/SimReport.cs` contest-diagnostic section may be partly lost (accidental revert); restore it. (4) Full tests + suite green → commit → update this Handoff.
-- PM decision behind v4.3 (Sim, 1000 games, flags on, tower 200): median 12 rounds, W-01 47%, W-02 33%, W-03 19%, A 54% — all targets met. A Portal blocker remains in ~65% of round-20 games; left as legitimate defence until human tests.
-- GUI: `docs/ui/gui-plan.md` + `gui-mockup.html` await the user's approval (open questions: detail panel on the right? tower icon instead of avatar?). Do not implement GUI before approval.
+**Branch wip/v4.3. Last stable commit: this one (v4.4 step 2).** main = d0912b9. The working tree is clean. Paused: the user is taking a break, so start nothing until the PM sends "devam".
+
+**Done:**
+- Step 1 (b3ec812): v4.3 closed. The AI siege and Portal contest are the default, `SiegeThreat` 500. The UI-suite red was Editor state, not code.
+- Step 2: GDD v4.4, Bearer Move 1 (Catalog and tests). Study flags, all off by default:
+  - `--bearer-only-portal`
+  - `--bearer-move M`
+  - `--tower-health H`
+- 623 engine tests green, PlayMode 65/67 (2 skipped as before), console 0 errors.
+
+**Step 2 Sim results:** seed 1; baseline 1000 games, the study rows 500 games.
+
+| Run | Median | W-01 | W-02 | W-03 | Reach round 20 | A |
+|---|---|---|---|---|---|---|
+| v4.4 baseline (Move 1) | 20 | 1.7% | 50.9% | 47.4% | 51.5% | 51.9% |
+| `--bearer-only-portal` | 19 | 3.2% | 54.0% | 42.8% | 45.8% | 50.8% |
+| `--bearer-move 2` | 17 | 18.6% | 40.4% | 41.0% | 41.4% | 50.2% |
+| `--tower-health 160` | 16 | 1.2% | 62.4% | 36.4% | 39.2% | 52.2% |
+
+Baseline round-20 games: 346 of 473 end with a blocker on the Portal (325 with both Portals open). The Bearer's median distance at the end is 6, about where it spawns. With Move 1 the Bearer rarely reaches the Portal: there were 713 Bearer deaths.
+
+**Pending decisions (PM / user):**
+1. W-01 is 1.7% at Move 1. Should the Bearer Move go to 2 or 3 (v4.3 had W-01 ~47% at Move 3), or should another Portal lever be tried? The blocker rule is worth measuring again together with a higher Move.
+2. Keep or remove the study flags once that is decided.
+
+**Next:** step 3, the GUI implementation, after the PM's go-ahead. Sources:
+- `docs/ui/gui-prototype.html` (the approved reference);
+- `docs/ui/gui-plan.md`, its "Uygulama kuralları (2026-11-20)" section.
+
+Do it in three sub-steps, each a stable point with screenshots. No emoji in the game, and no assumptions about the M8 art.
 
 ## Handoff (2026-11-12)
 
@@ -123,6 +148,7 @@ Notes from M4 (still valid):
 - 2026-09-29 — `Tools/Core.Build` (netstandard2.1) is built by `dotnet test`, so Core API use that Unity doesn't have fails the test run.
 
 ## Session log
+- 2026-11-20 — (Dev 2) v4.4 step 2: Bearer Move 1 (Catalog + tests, AI escort reach = Move). Sim 1×1000: median 20, W-01 1.7%, W-02 50.9%, W-03 47.4%. Study flags --bearer-only-portal, --bearer-move (Sim-only reflection), --tower-health; none meets targets alone (Move 2: W-01 18.6%). 623 green, PlayMode 65/67.
 - 2026-11-20 — (Dev 2) v4.3 closed: AI siege + Portal contest default (flags removed, SiegeThreat 500 fixes AI02), Sim contest diagnostics restored, UI-suite red was Editor state not code. 623 green, PlayMode 65/67 (2 skipped). Sim 1×1000: median 13, W-01 49.8%, W-02 27.2%, W-03 23.0% (24.2% reach r20; 142/230 end with a blocker on an open Portal), A 53.4%, max decision 135 ms.
 - 2026-11-12 — (Dev 2) GDD v4.2: U-44 Bearer spawns on the free tower neighbour closest to the Portal (no tower → none). Tuning flags (default off): Sim --tower-health H, AI --ai-siege (AiTuning.Siege); contest metrics in Sim. 4×1000 study: median round 20 in all runs, W-02 ≤3.5% — towers are barely attacked; siege flag v1 made it worse. 623 green, PlayMode 63/65.
 - 2026-11-12 — (Dev 2) GDD v4.1. U-44 Bearer: spawns next to the own unit closest to the Portal (tower fallback), Move 3, nimble. Respawn uses the same rule; P-01 does not revive it; it takes Lava damage on spawn. Reviewer fixes:

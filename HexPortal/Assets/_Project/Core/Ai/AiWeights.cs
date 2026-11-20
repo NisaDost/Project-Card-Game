@@ -79,7 +79,6 @@ namespace HexPortal.Core
                                                     // score better than one freed to advance (approach is at most 40 x 12 steps)
 
         // ---- Portal contest (round 2) ----
-        public const int PortalBearerReach = 3;     // own Bearer this close: an own blocker on the open Portal should step off
         public const int EnemyBlockerOnOwnPortal = 3000; // enemy non-Bearer on the own open Portal
         public const int EnemyBlockerHealth = 40;   // per Health of that blocker
         public const int BearerLeadOpen = 300; // per step of the own Bearer while the own Portal is open

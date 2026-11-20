@@ -325,10 +325,10 @@ namespace HexPortal.Core
             if (ctx.PortalOpen && onPortal != null && onPortal.Class != UnitClass.PortalBearer)
             {
                 // Portal contest: an enemy blocker on the own open Portal is a target; the own blocker makes way for the own Bearer
-                // once the Bearer can reach the Portal (this cancels the block bonus below).
+                // once the Bearer can reach the Portal this turn (Bearer Move, v4.4; this cancels the block bonus below).
                 if (onPortal.Owner != me)
                     score -= AiWeights.EnemyBlockerOnOwnPortal + AiWeights.EnemyBlockerHealth * onPortal.Health;
-                else if (ctx.EnemyPortalOpen && bearerDist <= AiWeights.PortalBearerReach)
+                else if (ctx.EnemyPortalOpen && bearerDist <= Catalog.PortalBearer.Move)
                     score -= AiWeights.BlockOpenEnemyPortal;
             }
             foreach (var t in s.Torches) // V-12: a few forward torches, spread out

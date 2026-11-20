@@ -6,7 +6,7 @@ using HexPortal.Core;
 namespace HexPortal.Sim
 {
     /// <summary>AI-vs-AI batch simulator (M5b).
-    /// Usage: Sim [--games N] [--seed S] [--a normal|easy] [--b normal|easy] [--first a|b] [--swap] [--parallel] [--json path] [--tower-health H]
+    /// Usage: Sim [--games N] [--seed S] [--a normal|easy] [--b normal|easy] [--first a|b] [--swap] [--parallel] [--json path] [--tower-health H] [--bearer-only-portal] [--bearer-move M]
     /// "a" and "b" are two AI configurations; --first chooses which one sits on seat A (A moves first, S-01); --swap plays
     /// every seed twice with the configurations on both seats (each keeps its own Rng); it cannot be combined with --first.
     /// Game i uses match seed S × 1,000,000 + i + 1, so --games is at most 1,000,000 and --seed at most
@@ -33,6 +33,8 @@ namespace HexPortal.Sim
                         case "--parallel": o.Parallel = true; break;
                         case "--json": json = Next(); break;
                         case "--tower-health": o.TowerHealth = int.Parse(Next()); break; // tuning study only
+                        case "--bearer-only-portal": HexPortal.Core.Movement.StudyBearerOnlyPortal = true; break; // study only: non-Bearers cannot stop on the Portal
+                        case "--bearer-move": typeof(HexPortal.Core.Data.UnitDef).GetField("Move").SetValue(HexPortal.Core.Data.Catalog.PortalBearer, int.Parse(Next())); break; // study only: overrides Catalog Bearer Move in this process
                         default: throw new ArgumentException("Unknown argument " + args[i]);
                     }
                 }
@@ -41,7 +43,7 @@ namespace HexPortal.Sim
             catch (Exception e) when (e is ArgumentException || e is FormatException || e is OverflowException)
             {
                 Console.Error.WriteLine(e.Message);
-                Console.Error.WriteLine("Usage: Sim [--games N] [--seed S] [--a normal|easy] [--b normal|easy] [--first a|b] [--swap] [--parallel] [--json path] [--tower-health H]");
+                Console.Error.WriteLine("Usage: Sim [--games N] [--seed S] [--a normal|easy] [--b normal|easy] [--first a|b] [--swap] [--parallel] [--json path] [--tower-health H] [--bearer-only-portal] [--bearer-move M]");
                 return 1;
             }
 

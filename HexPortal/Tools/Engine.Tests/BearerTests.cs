@@ -92,19 +92,17 @@ namespace HexPortal.Tests
         }
 
         [Test]
-        public void U44_U09_TheBearerMovesThreeAndPassesOverUnitsAndTowers_NotMountains()
+        public void U44_U09_TheBearerMovesOneStep_NotOntoUnitsOrMountains()
         {
             var b = new TestBoard();
-            int bearer = b.Unit(UnitClass.PortalBearer, A, H(0, 3));
-            b.Unit(UnitClass.Guardian, A, H(0, 2));
-            b.Unit(UnitClass.Guardian, B, H(0, 1));
+            int bearer = b.Unit(UnitClass.PortalBearer, A, H(0, 2));
+            b.Unit(UnitClass.Guardian, A, H(0, 1));
             var s = b.Build();
-            Assert.That(Movement.Destinations(s, s.GetUnit(bearer)), Does.Contain(Board.Portal));
-
-            var t = new TestBoard();
-            int nb = t.Unit(UnitClass.PortalBearer, A, H(-3, 4)); // (-3,5), then A's tower (-3,6), then (-3,7)
-            var s2 = t.Build();
-            Assert.That(Movement.Destinations(s2, s2.GetUnit(nb)), Does.Contain(H(-3, 7)), "over the tower at (-3,6)");
+            var dest = Movement.Destinations(s, s.GetUnit(bearer)).ToList();
+            Assert.That(dest, Does.Not.Contain(Board.Portal), "Move 1 cannot jump over the Guardian to the Portal");
+            Assert.That(dest, Does.Not.Contain(H(0, 1)));
+            Assert.That(dest.All(c => Hex.Distance(c, H(0, 2)) == 1), Is.True);
+            Assert.That(dest.Count, Is.EqualTo(5));
 
             var m = new TestBoard().Mountain(H(1, 0)).Mountain(H(1, -1)).Mountain(H(0, -1)).Mountain(H(-1, 0)).Mountain(H(-1, 1)).Mountain(H(0, 1));
             int mb = m.Unit(UnitClass.PortalBearer, A, Board.Portal);
@@ -116,7 +114,7 @@ namespace HexPortal.Tests
         public void U44_StatsComeFromTheCatalog_NotACard()
         {
             var d = Catalog.PortalBearer;
-            Assert.That((d.Id, d.Attack, d.Health, d.Move, d.Sight, d.Range, d.MaxRange), Is.EqualTo(("U-44", 10, 80, 3, 2, RangeKind.Adjacent, 1)));
+            Assert.That((d.Id, d.Attack, d.Health, d.Move, d.Sight, d.Range, d.MaxRange), Is.EqualTo(("U-44", 10, 80, 1, 2, RangeKind.Adjacent, 1)));
             Assert.That(Unit.DefOf(UnitClass.PortalBearer), Is.SameAs(d));
             Assert.That(Catalog.Units.Any(u => u.Class == UnitClass.PortalBearer), Is.False);
             Assert.That(Catalog.CharacterCards.Any(c => c.Class == UnitClass.PortalBearer), Is.False);
