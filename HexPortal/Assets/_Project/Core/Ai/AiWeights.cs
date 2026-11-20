@@ -37,7 +37,6 @@ namespace HexPortal.Core
         public const int PortalDistanceAll = 4;     // per step, every own unit
         public const int PortalLead = 10;           // per step, the closest own unit (0 quests done)
         public const int PortalLeadOneQuest = 40;   // same with 1 quest done
-        public const int PortalLeadOpen = 120;      // same with the Portal open
         public const int PortalHoldOpen = 5000;     // own unit on the open Portal
         public const int OwnBlockerOnOpenPortal = 2000; // v4.0: an own non-Bearer on the own open Portal blocks the Bearer (W-01)
         public const int EnemyOnOpenPortal = 4000;  // enemy unit on the Portal while it is open for the enemy
@@ -70,18 +69,20 @@ namespace HexPortal.Core
         public const int EnemyBearerRange = 6;
         public const int EnemyBearerHealth = 30;    // per Health of the enemy Bearer while its Portal is open
 
-        // ---- Siege study (AiTuning.Siege only, round 2) ----
+        // ---- Siege (round 2) ----
         public const int SiegeApproachStep = 40;    // per step a unit stands beyond its range from the known enemy tower
         public const int SiegeInRange = 150;        // unit within its attack range of the known enemy tower
         public const int SiegeBesiegerFactor = 4;   // U-41: approach and in-range weights times this for a Besieger
         public const int SiegeTowerDamage = 150;    // extra per enemy tower Health lost (on top of EnemyTowerHealth)
         public const int SiegeDefendStep = 30;      // per step a defender stands beyond 1 from the own tower
+        public const int SiegeThreat = 500;         // per known enemy threatening the own tower: a held-back defender must never
+                                                    // score better than one freed to advance (approach is at most 40 x 12 steps)
 
-        // ---- Portal contest study (AiTuning.Portal only) ----
+        // ---- Portal contest (round 2) ----
         public const int PortalBearerReach = 3;     // own Bearer this close: an own blocker on the open Portal should step off
         public const int EnemyBlockerOnOwnPortal = 3000; // enemy non-Bearer on the own open Portal
         public const int EnemyBlockerHealth = 40;   // per Health of that blocker
-        public const int BearerLeadOpenStudy = 300; // per step of the own Bearer while the own Portal is open
+        public const int BearerLeadOpen = 300; // per step of the own Bearer while the own Portal is open
         public const int BearerRiskPercent = 25;    // the Bearer's exposure counts at this share
 
         // ---- Efficiency (unspent Mana and Energy are lost at the turn end, T-01, T-05) ----

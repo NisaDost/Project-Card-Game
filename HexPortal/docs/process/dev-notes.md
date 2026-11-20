@@ -66,3 +66,7 @@ Short, dated technical notes that are not in `docs/PROGRESS.md`. PROGRESS holds 
   - fix or update `AI02_DefendsItsTowerWhenThreatened`, which fails with the flags on;
   - run the full engine tests and the UI suite, then commit.
 - Mistake: `git checkout --` on AiTuning.cs/SimReport.cs threw away uncommitted round-2 edits. AiTuning was rewritten by hand and the SimReport `--ai-portal` option was restored, but its contest-diagnostics print section may be missing. Never run `git checkout` on files with uncommitted agent work.
+
+## 2026-11-20 (v4.3 closed)
+- The "UI suite red, 24 taps not arriving" problem was NOT a code regression. The same tree went from 3/27 to 27/27 between runs, and reverting the client files also gave a green run. It is Editor state, most likely Game view or focus after a domain reload or a reopen. If it shows up again, rerun the suite once more before bisecting.
+- The round-2 AI (siege + Portal contest) is the default now. AiTuning has been removed. `AiWeights.SiegeThreat = 500` makes the AI remove threats next to its own tower first (AI02 test).

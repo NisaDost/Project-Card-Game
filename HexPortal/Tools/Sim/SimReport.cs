@@ -22,10 +22,6 @@ namespace HexPortal.Sim
         public bool Timing = true;
         /// <summary>Tuning study only (not a rule): both towers start play with this Health instead of Catalog.Tower.Health (0 = off).</summary>
         public int TowerHealth;
-        /// <summary>Tuning study only: GreedyAi strategic siege/defence targeting (AiTuning.Siege).</summary>
-        public bool AiSiege;
-        /// <summary>Tuning study only: GreedyAi Portal contest weights (AiTuning.Portal).</summary>
-        public bool AiPortal;
 
         /// <summary>Distinct runs: game i (0-based) of seed S uses match seed S × SeedStride + i + 1.</summary>
         public const ulong SeedStride = 1000000UL;
@@ -61,7 +57,7 @@ namespace HexPortal.Sim
 
         public override string ToString() =>
             "games=" + Games + (Swap ? " x2 (seat swap)" : "") + " seed=" + Seed + " a=" + LevelA + " b=" + LevelB
-            + " first=" + (FirstIsA ? "a" : "b") + (Parallel ? " parallel" : "") + (TowerHealth > 0 ? " tower-health=" + TowerHealth : "") + (AiSiege ? " ai-siege" : "");
+            + " first=" + (FirstIsA ? "a" : "b") + (Parallel ? " parallel" : "") + (TowerHealth > 0 ? " tower-health=" + TowerHealth : "");
     }
 
     /// <summary>Aggregates game records (in game order, so the report is the same for the same arguments) into a text
@@ -77,8 +73,6 @@ namespace HexPortal.Sim
         public static List<GameRecord> Run(SimOptions o)
         {
             var specs = o.Specs();
-            AiTuning.Siege = o.AiSiege;
-            AiTuning.Portal = o.AiPortal;
             var records = new GameRecord[specs.Count];
             if (o.Parallel) System.Threading.Tasks.Parallel.For(0, specs.Count, i => records[i] = SimRunner.Play(specs[i], o.Timing));
             else for (int i = 0; i < specs.Count; i++) records[i] = SimRunner.Play(specs[i], o.Timing);
@@ -178,12 +172,16 @@ namespace HexPortal.Sim
 
             // ---- Contest (tuning study) ----
             var decided = games.Where(g => g.Winner != null).ToList();
+            var limit = games.Where(g => g.Rounds >= Catalog.RoundLimit && g.ResultKey.StartsWith("W-03")).ToList();
             root["contest"] = new SortedDictionary<string, object>
             {
                 ["loser tower Health at the end"] = Stats(decided.Select(g => (double)g.TowerHealthEnd[g.Winner == "A" ? 1 : 0])),
                 ["both Portals opened share"] = Rate(games.Count(g => g.Seats[0].PortalOpenRound > 0 && g.Seats[1].PortalOpenRound > 0), n),
                 ["W-02 share"] = Rate(games.Count(g => g.ResultKey == "W-02"), n),
                 ["W-03 share"] = Rate(games.Count(g => g.ResultKey.StartsWith("W-03")), n),
+                ["round-limit games: Portal occupant at the end"] = Count(limit.Select(g => g.PortalOccupantEnd ?? "unknown")),
+                ["round-limit games: Bearer distance to the Portal at the end"] = Stats(limit.SelectMany(g => g.BearerDistEnd).Where(d => d >= 0).Select(d => (double)d)),
+                ["W-02 games: round"] = Stats(games.Where(g => g.ResultKey == "W-02").Select(g => (double)g.Rounds)),
             };
 
             // ---- Per class, card, quest, passive (player-games; win rate when present) ----
