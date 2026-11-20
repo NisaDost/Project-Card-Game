@@ -17,6 +17,11 @@ html,body{margin:0;height:100%;background:#07090d;color:var(--txt);font-family:s
 svg.i{width:1em;height:1em;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* plates */
 .plate{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:44px 14px 14px 44px}
+.plate{transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .35s,opacity .35s;opacity:.72}
+#opPlate{transform-origin:0 0}#mePlate{transform-origin:0 100%}
+.plate.active{transform:scale(1.14);opacity:1}#opPlate.active{box-shadow:0 0 0 2px var(--op),0 0 22px var(--op)}#mePlate.active{box-shadow:0 0 0 2px var(--me),0 0 22px var(--me)}
+.pname{position:absolute;left:66px;top:-11px;padding:1px 10px;border-radius:999px;font-size:12px;font-weight:800;color:#fff;white-space:nowrap}
+.plate.active .av{animation:avp 1.4s ease-in-out infinite}@keyframes avp{50%{transform:scale(1.08)}}
 .av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px}
 .big{font-size:22px;font-weight:800}.sm{font-size:11px;color:var(--mut)}
 .dots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px;background:#3b475c}.dots i.ok{background:var(--hp)}.dots i.no{background:var(--op)}
@@ -87,7 +92,7 @@ svg.i{width:1em;height:1em;vertical-align:-.15em;fill:none;stroke:currentColor;s
   <canvas id="gl"></canvas>
   <div id="tags"></div>
 
-  <div class="abs panel plate" style="left:1.5%;top:2%">
+  <div id="opPlate" class="abs panel plate" style="left:1.5%;top:5.5%"><div class="pname" style="background:var(--op)">Rakip · Yapay Zekâ</div>
     <div class="av" style="background:#3a1e22;border:3px solid var(--op);color:var(--op)" data-icon="tower"></div>
     <div><div class="big" style="color:#ff8b8f"><span data-icon="tower"></span> <span id="opTower">200</span></div>
       <div class="sm"><span data-icon="cards"></span> 5 &nbsp; Görev <span class="dots"><i class="ok"></i><i></i><i></i></span></div></div>
@@ -100,7 +105,7 @@ svg.i{width:1em;height:1em;vertical-align:-.15em;fill:none;stroke:currentColor;s
 
   <div id="mktBtn" class="abs panel pulse"><div><div style="font-size:28px" data-icon="deck"></div><b>Pazar</b><div class="sm">Kart çek</div></div></div>
 
-  <div class="abs panel plate" style="left:1.5%;bottom:3%">
+  <div id="mePlate" class="abs panel plate active" style="left:1.5%;bottom:3%"><div class="pname" style="background:var(--me)">Sen · Oyuncu 1</div>
     <div class="av" style="background:#162a47;border:3px solid var(--me);color:var(--me)" data-icon="tower"></div>
     <div><div class="big" style="color:#8fbaff"><span data-icon="tower"></span> <span id="meTower">200</span></div>
       <div class="sm">Görevler</div><div class="qbar"><b style="width:100%"></b></div><div class="qbar"><b style="width:50%"></b></div><div class="qbar"><b style="width:15%"></b></div></div>
@@ -214,7 +219,7 @@ scene.add(new THREE.HemisphereLight(0xdfe9ff,0x2a2f3a,.6));
 const sun=new THREE.DirectionalLight(0xffffff,.75);sun.position.set(-6,12,8);scene.add(sun);
 const RAD=5,S=1,SQ=Math.sqrt(3),tiles=new Map();
 function toWorld(q,r){return new THREE.Vector3(S*SQ*(q+r/2),0,S*1.5*r)}
-const hexGeo=new THREE.CylinderGeometry(S*.97,S*.97,.35,6);hexGeo.rotateY(Math.PI/6);
+const hexGeo=new THREE.CylinderGeometry(S*.97,S*.97,.35,6);
 const BIOME=[0x4f9d5c,0xd29a3e,0x9fbccc];
 function rnd(q,r){const v=Math.sin(q*12.9898+r*78.233)*43758.5453;return v-Math.floor(v)}
 for(let q=-RAD;q<=RAD;q++)for(let r=-RAD;r<=RAD;r++){if(Math.abs(-q-r)>RAD)continue;
@@ -310,7 +315,7 @@ function showDetailCard(k){const isChar=!!CLASSES[k],d=isChar?CLASSES[k]:SUPPORT
 function stat(k,l,v){return `<div class="stat c-${k}"><span>${l}</span><b>${v}</b></div>`}
 
 // ---------- selection & highlights ----------
-const hlGeo=new THREE.CylinderGeometry(S*.9,S*.9,.04,6);hlGeo.rotateY(Math.PI/6);const hlMeshes=[];
+const hlGeo=new THREE.CylinderGeometry(S*.9,S*.9,.04,6);const hlMeshes=[];
 function clearHL(){tiles.forEach(m=>m.userData.hl=null);hlMeshes.forEach(o=>scene.remove(o));hlMeshes.length=0}
 function hl(q,r,c,kind){const m=tiles.get(q+','+r);if(!m)return;m.userData.hl=kind;
   const o=new THREE.Mesh(hlGeo,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.6,depthWrite:false}));
@@ -367,8 +372,8 @@ $('refresh').onclick=()=>{if(mana<1){banner('Mana yok');return}mana--;upd();roll
 $('blind').onclick=()=>{if(hand.length>=7){banner('El dolu');return}const k=POOL[Math.floor(Math.random()*POOL.length)];hand.push(k);closeMarket();banner('Kör çekiş: '+cardName(k));upd()};
 
 // ---------- turn / menus ----------
-$('endBtn').onclick=()=>{exitSel();$('turnPill').textContent='Rakibin turu';$('turnPill').style.background='var(--op)';banner('Rakibin turu','var(--op)');
-  setTimeout(()=>{round++;$('round').textContent=round;energy=3;mana=Math.min(6,round);$('turnPill').textContent='Senin turun';$('turnPill').style.background='var(--me)';banner('Senin turun — önce kart çek','var(--warn)');$('mktBtn').classList.add('pulse');upd()},1400)};
+$('endBtn').onclick=()=>{exitSel();$('mePlate').classList.remove('active');$('opPlate').classList.add('active');$('turnPill').textContent='Rakibin turu';$('turnPill').style.background='var(--op)';banner('Rakibin turu','var(--op)');
+  setTimeout(()=>{round++;$('round').textContent=round;energy=3;mana=Math.min(6,round);$('turnPill').textContent='Senin turun';$('turnPill').style.background='var(--me)';banner('Senin turun — önce kart çek','var(--warn)');$('mktBtn').classList.add('pulse');$('opPlate').classList.remove('active');$('mePlate').classList.add('active');upd()},1400)};
 function show(id){document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('show'));if(id)$(id).classList.add('show')}
 $('pauseBtn').onclick=()=>show('pauseMenu');
 let backTo=null;
