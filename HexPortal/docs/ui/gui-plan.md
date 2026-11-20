@@ -55,3 +55,12 @@ Her adım sonunda regresyon süiti + ekran görüntüsü + kullanıcı build. Sa
 
 - Detay paneli **sağa** taşınsın mı? (Önerim: evet; sol alt oyuncu plakasına ayrılıyor.)
 - Avatar yerine şimdilik kule ikonu mu kullanılsın? (Önerim: evet; M8'de karakter/komutan portresi.)
+
+## Uygulama kuralları (kullanıcı geri bildirimi, 2026-11-20)
+- **Önizleme paneli sağda**, tüm öğeler için **sabit boyut** ve iç boşluk (padding). İçerik kısa da olsa panel küçülmez.
+- **Önizleme modeli otomatik sığdırılır:** model sınır kutusuna (bounds) göre ölçeklenip ortalanır; kule gibi uzun ya da efekt gibi geniş modeller taşmaz. Yeni model eklerken elle ölçek verilmez.
+- **Pazar:** butonu yalnızca paneli açar/kapatır (yenilemez); panel dışına dokunmak paneli kapatır ve alttaki öğeyi tetiklemez. Kör çekiş, ters dönmüş kapalı bir kart olarak gösterilir. Pazar tur başında yenilenir.
+- **Profiller:** avatar yerine kule ikonu. Rakibin isim etiketi kartın altında, oyuncununki üstünde. Sırası gelenin profili animasyonla büyür.
+- **Mana ve Enerji** her yerde (profil, kart maliyeti) ikon + renk ile gösterilir; yalnız renge güvenilmez.
+- **Birim etiketi:** Can barının sağında Can değeri; Saldırı çipi kalır.
+- Konumlandırılmış her HUD öğesi açıkça konumlanmalı (prototipte konumsuz ipucu satırı sol üstte boş bir bar gibi görünüyordu).
