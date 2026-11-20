@@ -19,7 +19,7 @@ Milestone definitions and "done" criteria: GDD §17.
 
 ## ⚠ WORK IN PROGRESS — read first (2026-11-12, PM)
 
-**Last stable commit: d0912b9** (GDD v4.2, Bearer spawns in front of own tower; tuning flags off). The working tree has **uncommitted v4.3 work** — do not build from it, do not discard it:
+**Last stable commit: d0912b9** (GDD v4.2, Bearer spawns in front of own tower; tuning flags off). The v4.3 work is committed as WIP on branch **wip/v4.3** (020c4ae, not merged to main) — do not build from it, do not discard it:
 - Done in the tree: GDD v4.3 copied (Tower Health 200, Q-14 threshold 140, U-30 tower 6–8 hits); Catalog + tests updated; ArtCatalog texts now built from Catalog (+2 tests passing). Unity compiles with 0 errors. Targeted engine tests green; full engine run not repeated.
 - Not done: (1) **UI regression suite is red** (24 touch tests: taps don't arrive, even after the user focused the Editor) — find out whether it is focus/Editor state or a real regression (compare against d0912b9). (2) Make the two AI flags (siege + portal) the default and remove the flags — `AI02_DefendsItsTowerWhenThreatened` failed with them on; fix the AI/test. (3) `Tools/Sim/SimReport.cs` contest-diagnostic section may be partly lost (accidental revert); restore it. (4) Full tests + suite green → commit → update this Handoff.
 - PM decision behind v4.3 (Sim, 1000 games, flags on, tower 200): median 12 rounds, W-01 47%, W-02 33%, W-03 19%, A 54% — all targets met. A Portal blocker remains in ~65% of round-20 games; left as legitimate defence until human tests.
