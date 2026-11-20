@@ -40,6 +40,9 @@ Milestone definitions and "done" criteria: GDD §17.
 
 Baseline round-20 games: 346 of 473 end with a blocker on the Portal (325 with both Portals open). The Bearer's median distance at the end is 6, about where it spawns. With Move 1 the Bearer rarely reaches the Portal: there were 713 Bearer deaths.
 
+**TODO (user decision 2026-11-20, not started; no code change until the PM says so):**
+- [ ] Option 1: Bearer Move 2 together with the "only the Bearer may stand on the Portal" rule (`--bearer-move 2 --bearer-only-portal`). Measure with 1×1000 Sim, then bring it to the PM. The GDD stays at v4.4 (Move 1) until this is approved.
+
 **Pending decisions (PM / user):**
 1. W-01 is 1.7% at Move 1. Should the Bearer Move go to 2 or 3 (v4.3 had W-01 ~47% at Move 3), or should another Portal lever be tried? The blocker rule is worth measuring again together with a higher Move.
 2. Keep or remove the study flags once that is decided.
