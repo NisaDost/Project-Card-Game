@@ -28,3 +28,5 @@ Durable memory for the PM role. Decisions themselves live in the GDD changelog a
 - Portal Bearer balance: W-01 was 17%, 80% of games reached round 20. **User chose (2026-11-11) options 1+2 → GDD v4.1:** spawn next to the friendly unit closest to the Portal, Move 3 + passes units. Still open: "only Bearers may stop on the Portal" (option 3) if the Portal stays too hard after the user's test.
 - Seat A advantage: was ~57–59%, at 47% after v4.0 phase 3 — recheck after the Portal change.
 - Quest redesign (the user plans it).
+
+- 2026-11-20: Kullanıcı GUI prototipini onayladı (docs/ui/gui-prototype.html + gui-plan.md "Uygulama kuralları"). GDD v4.4: Taşıyıcı Hareket 1 (yeniden Sim gerekli). Dev sırası: v4.3 açıkları → v4.4 Sim raporu → GUI (3 alt adım). Yerel Dev oturumu artık "HexPortal Dev 2 [01bfed]".
