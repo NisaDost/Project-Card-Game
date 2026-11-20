@@ -54,3 +54,15 @@ Short, dated technical notes that are not in `docs/PROGRESS.md`. PROGRESS holds 
 - After `unity open`, the Editor is not focused and the PlayMode UI suite fails with "taps not arriving" (24 failures). Ask the user to click the Editor window once, then rerun. That produced all green.
 - The "Pending at 41b09df" list above is DONE as of v4.1. Accepted inferences added to the Leak B scramble: the Bearer spawn cell (it shows the owner's front unit) and the Assassin landing cell (V-11 physical exception).
 - An app restart kills background agents. Resume one with SendMessage to its id; its transcript and its uncommitted work in the tree survive.
+
+## 2026-11-12 (v4.3, UNCOMMITTED, stopped because the user shut down)
+- The working tree holds uncommitted work:
+  - GDD v4.3: tower Health 200 and Q-14 140, tests updated;
+  - the ArtCatalog text fix (texts built from Catalog, 2 new tests);
+  - the round-2 AI study flags `AiTuning.Siege` / `AiTuning.Portal`, still OFF.
+- Blocker: UiInputSuiteTests red (24 tests, taps not arriving) even after the user focused the Editor and `editor_focus` ran. Next step: compare against d0912b9 (stash, run the suite) to tell focus apart from a real regression.
+- To do:
+  - make Siege and Portal the default and remove the flags (PM decision);
+  - fix or update `AI02_DefendsItsTowerWhenThreatened`, which fails with the flags on;
+  - run the full engine tests and the UI suite, then commit.
+- Mistake: `git checkout --` on AiTuning.cs/SimReport.cs threw away uncommitted round-2 edits. AiTuning was rewritten by hand and the SimReport `--ai-portal` option was restored, but its contest-diagnostics print section may be missing. Never run `git checkout` on files with uncommitted agent work.

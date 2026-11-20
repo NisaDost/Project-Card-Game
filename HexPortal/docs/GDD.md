@@ -1,6 +1,6 @@
 # HexPortal — Oyun Tasarım Dokümanı (GDD)
 
-> Sürüm: 4.2 · Tarih: 2026-11-12 · Durum: Prototip (Faz 1) kapsamı onaylandı
+> Sürüm: 4.3 · Tarih: 2026-11-12 · Durum: Prototip (Faz 1) kapsamı onaylandı
 > "HexPortal" çalışma adıdır, sonra değişebilir.
 
 Bu doküman oyunun **tek doğruluk kaynağıdır**. Her kuralın kalıcı bir kimliği vardır (ör. `U-04`). Kod, testler ve commit mesajları bu kimliklere referans verir. Kimlikler **asla yeniden numaralandırılmaz**. Bir kural kalkarsa "KALDIRILDI" diye işaretlenir, yeni kural yeni numara alır. Değişiklikler en alttaki **Değişiklik Günlüğü**'ne yazılır.
@@ -103,7 +103,7 @@ Her sınıfın 3 biyom varyantı vardır. **Varyantların statları ve yetenekle
 | **U-04** | Büyücü | 3 | 25 | 80 | 2 | 2 | Mesafe 1–2 | **Patlama:** Hedefe komşu düşman birimleri ve kuleler 10 hasar alır |
 | **U-05** | Şifacı | 2 | 10 | 90 | 1 | 2 | Komşu | **Şifa:** Kendi tur başında komşu dost birimler +15 Can alır. Birden çok Şifacı'nın etkisi toplanır, Şifacılar birbirini de iyileştirir. Şifacı kendini ve kuleyi iyileştirmez (U-24 tavanı geçerli) |
 
-**Kule (U-06):** Her oyuncunun 1 kulesi vardır. Can **250**, Saldırı **30**, saldırı menzili **mesafe 1–2**, Görüş **2**. Hareket etmez. Bir karoyu kaplar ve geçişi engeller. Kule yalnızca **savunma amaçlı** saldırır (U-27). Kartlar kuleyi hedef alamaz. Kule biyom bonusu almaz. Kule yıkılırsa sahibi kaybeder (W-02).
+**Kule (U-06):** Her oyuncunun 1 kulesi vardır. Can **200**, Saldırı **30**, saldırı menzili **mesafe 1–2**, Görüş **2**. Hareket etmez. Bir karoyu kaplar ve geçişi engeller. Kule yalnızca **savunma amaçlı** saldırır (U-27). Kartlar kuleyi hedef alamaz. Kule biyom bonusu almaz. Kule yıkılırsa sahibi kaybeder (W-02).
 
 ### 3.2 Hareket
 
@@ -119,7 +119,7 @@ Altıgen tahtada her karonun 6 komşusu vardır, yani birimler zaten her yöne g
 ### 3.3 Savaş
 
 - **U-20 Hasar:** Saldırı hasarı = Saldırı statı + biyom bonusu + buff'lar − debuff'lar, en az 0. Biyom bonusu, **saldıran birim** kendi biyomundaki bir karodayken geçerlidir. **"Hasar"**, Can'ı düşüren her etkidir: saldırı, Patlama, kule atışı, nöbet, tuzak ve Zehir. Kalkan (C-12) ve Kalın Duvar (P-04) bunların hepsine uygulanır.
-- **U-30 Dayanıklılık ilkesi (v3.1):** Buff'sız tek bir saldırı (biyom bonusu ve Hücum dahil) ya da tek bir kart veya tuzak, **Canı tam hiçbir birimi öldüremez**. Bir birimi öldürmek normalde en az 2 vuruş ya da vuruş + kart gerektirir. Sayılar bu ilkeye göre seçilir; Catalog testi en yüksek buff'sız vuruşun (Süvari 30 + 5 + 10 = 45), kule atışının (30) ve en yüksek tek kart/tuzak hasarının (Diken 30) en düşük Candan (80) küçük olduğunu doğrular. **Hedef vuruş sayıları (v3.4):** Hafif birimler (Okçu, Büyücü, Şifacı) buff'sız ortalama **3–4** vuruşta, Süvari **3–4**, Muhafız **5–7** vuruşta, kule **8–10** vuruşta yıkılır (temel hasar ≈ Can ÷ hedef vuruş sayısı).
+- **U-30 Dayanıklılık ilkesi (v3.1):** Buff'sız tek bir saldırı (biyom bonusu ve Hücum dahil) ya da tek bir kart veya tuzak, **Canı tam hiçbir birimi öldüremez**. Bir birimi öldürmek normalde en az 2 vuruş ya da vuruş + kart gerektirir. Sayılar bu ilkeye göre seçilir; Catalog testi en yüksek buff'sız vuruşun (Süvari 30 + 5 + 10 = 45), kule atışının (30) ve en yüksek tek kart/tuzak hasarının (Diken 30) en düşük Candan (80) küçük olduğunu doğrular. **Hedef vuruş sayıları (v3.4):** Hafif birimler (Okçu, Büyücü, Şifacı) buff'sız ortalama **3–4** vuruşta, Süvari **3–4**, Muhafız **5–7** vuruşta, kule **6–8** vuruşta yıkılır (v4.3) (temel hasar ≈ Can ÷ hedef vuruş sayısı).
 - **U-31 Dinlenme (v4.0):** Rakibin son turunda hiç hasar almamış bir birim, kendi tur başında **+10 Can** kazanır (U-24 tavanı geçerli). Kule dinlenmez. Rakibin henüz turu olmadıysa (A'nın 1. turu) birim hasar almamış sayılır.
 - **U-21** Karşı saldırı yoktur. (Nöbet ve kule atışı karşı saldırı değildir; kendi tetik kuralları vardır, U-27 ve U-28.)
 - **U-22** Can 0'a inen birim ölür ve tahtadan kalkar. Üzerindeki tüm etkiler silinir.
@@ -268,7 +268,7 @@ Amaç: Turunu bitiren oyuncu boş beklemesin. Rakibin turu hem izlenecek hem de 
 | **Q-11** | Çift Rün | Tur sonunda iki farklı rün taşında kendi birimin olsun | – |
 | **Q-12** | Avcı | Toplam 2 düşman birimi yok et (kule sayılmaz; kulenin ve nöbetin öldürdükleri de sayılır) | – |
 | **Q-13** | Kuşatma | Rakip kuleye toplam 80 hasar ver (engellenen hasar sayılmaz) | – |
-| **Q-14** | Sağlam Kale | 10. raunt sonunda kulenin Can değeri 175 veya üstü olsun | 10. raunt sonunda Can < 175 |
+| **Q-14** | Sağlam Kale | 10. raunt sonunda kulenin Can değeri 140 veya üstü olsun | 10. raunt sonunda Can < 140 |
 | **Q-15** | Biyom Ustası | Tur sonunda 3 birimin aynı anda kendi biyomunda dursun | – |
 | **Q-16** | Kayıpsız | 8. raunt sonuna kadar hiç birim kaybetme | Bundan önce herhangi bir birim ölümü |
 | **Q-17** | Tuzakçı | Kendi tuzağın bir düşman birimde tetiklensin | – |
@@ -457,3 +457,4 @@ Detaylar `CLAUDE.md` ve `.claude/rules/` altındadır.
 | 4.0 | 2026-10-09 | **Kullanıcının yenilikleri:** Yeni sınıflar Toplayıcı, Kuşatmacı, Suikastçı, Uçan ve kart olmayan Portal Taşıyıcısı (§3.4). Kaynak toplama yalnızca Toplayıcı ile: Rün Taşı +1 Mana, Kaynak +1 Enerji (B-11, B-12, T-03, T-05). Portal'ı yalnızca Taşıyıcı kullanır (W-01). Meşale (V-12). Yeni engeller Nehir ve Lav, Kaya artık "Dağ" (B-14…B-16). İtme engele çarpınca 20 hasar (C-18). Pazar her tur yenilenir, 1 Mana ile elle yenileme (D-05); T-11 ön seçim KALDIRILDI. Havuz 54 karakter, dağıtımda garanti Toplayıcı (D-01, D-03). **Bulgulardan:** Dinlenme +10 Can (U-31); açılışta yalnızca başlangıç bölgesi keşfedilmiş, şablon kayaları da sis altında (V-04). Yeni sayılar ilk tahmindir. **Reviewer netleştirmeleri:** Taşıyıcı P-01 ile dirilmez, Lav'da belirirse hasar alır; aynı karoya ikinci meşale yok; Uçan ve itme (C-18); Suikastçı nöbette atılmaz; yakın dövüş sınıfları Uçan'ı hiç hedefleyemez; Suikastçı'nın iniş karosu fiziksel boşluğa göre seçilir (V-11 fiziksel istisnası); meşalenin söndüğü bildirimi sahibine gider (kabul edilen çıkarım) |
 | 4.1 | 2026-11-11 | **Portal Taşıyıcısı (kullanıcı kararı):** Portal'a en yakın dost biriminin yanında belirir (yer yoksa kulenin yanında); Hareket 3 ve Atik (birimlerin üstünden geçer) (U-44, W-01). Gerekçe: v4.0 Sim'de W-01 %17, maçların %80'i 20. raunda gidiyordu |
 | 4.2 | 2026-11-12 | **Kullanıcı düzeltmesi:** Taşıyıcı ön cephede değil, **kendi kulesinin önünde** belirir ve kule–Portal yolunu aşmalıdır (U-44, W-01); Hareket 3 + Atik kalır. Maç hedefi ~10 dk ve çekişmeli; Portal ve kule zaferi yaklaşık eşit, raunt sınırı ≤%20 (§0). Kule savunması stratejik unsur. Sayılar Sim ile ayarlanacak |
+| 4.3 | 2026-11-12 | **Denge (PM, Sim 1000 maç):** Kule Canı 250 → **200** (U-06); bağlı Q-14 eşiği 175 → 140; U-30 kule hedefi 6–8 vuruş. AI'ya kule baskısı ve Portal engelleme/eskort davranışı varsayılan oldu (AI ayarı, GDD sayısı değil). Sonuç: medyan 12 raunt, Portal %47, Kule %33, raunt sınırı %19, A %54 |

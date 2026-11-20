@@ -1,8 +1,11 @@
 using System;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using HexPortal.Core;
 using HexPortal.Core.Data;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace HexPortal.Game.Tests
 {
@@ -46,6 +49,82 @@ namespace HexPortal.Game.Tests
             }
         }
 
+
+        // ---------- Numbers in texts come from Catalog (rule: no numbers in the client) ----------
+        // Two checks: (1) every number shown in a rendered text equals a Catalog value that belongs to that entry, so a
+        // stale or wrong number fails even if it came from the wrong Catalog field; (2) ArtCatalog.cs source has no
+        // digit inside a string literal, so a new entry cannot hard-code a number and slip past (1) by accident.
+
+        static readonly Regex Number = new Regex(@"\d+");
+
+        static void AssertNumbersFrom(string what, string text, params int[] allowed)
+        {
+            foreach (System.Text.RegularExpressions.Match m in Number.Matches(text ?? ""))
+                Assert.That(allowed, Does.Contain(int.Parse(m.Value)), what + ": \"" + m.Value + "\" is not a Catalog value in \"" + text + "\"");
+        }
+
+        static int[] DefNumbers(UnitDef d, params int[] extra) =>
+            new[] { d.Cost, d.Attack, d.Health, d.Move, d.Sight, d.MinRange, d.MaxRange }.Concat(extra).ToArray();
+
+        [Test]
+        public void Theme_TextNumbersMatchCatalog()
+        {
+            foreach (var d in Catalog.SupportCards)
+                AssertNumbersFrom(d.Id, ArtCatalog.Text(d.Id), d.Amount, d.Cost, Catalog.TimedEffectTurns, Catalog.PushCollisionDamage);
+            foreach (var q in Catalog.Quests)
+                AssertNumbersFrom(q.Id, ArtCatalog.Text(q.Id), q.Amount, q.Round, Catalog.QuestHoldTurns);
+            foreach (var p in Catalog.Passives)
+                AssertNumbersFrom(p.Id, ArtCatalog.Text(p.Id), p.Amount, p.Round);
+            foreach (var e in Catalog.MapEvents)
+                AssertNumbersFrom(e.Id, ArtCatalog.Text(e.Id));
+
+            foreach (UnitClass c in Enum.GetValues(typeof(UnitClass)))
+            {
+                int[] extra;
+                switch (c)
+                {
+                    case UnitClass.Rider: extra = new[] { Catalog.RiderChargeBonus }; break;
+                    case UnitClass.Mage: extra = new[] { Catalog.MageSplashDamage }; break;
+                    case UnitClass.Healer: extra = new[] { Catalog.HealerHealAmount }; break;
+                    case UnitClass.Gatherer: extra = new[] { Catalog.RuneManaBonus, Catalog.WellspringEnergyBonus }; break;
+                    case UnitClass.Besieger: extra = new[] { Catalog.BesiegerTowerAttack }; break;
+                    default: extra = new int[0]; break;
+                }
+                AssertNumbersFrom(c + " ability", ArtCatalog.Ability(c), DefNumbers(HexPortal.Core.Unit.DefOf(c), extra));
+            }
+            AssertNumbersFrom("Tower ability", ArtCatalog.Tower.Ability, Catalog.TowerShotsPerOpponentTurn);
+            AssertNumbersFrom("ChargeNote", ArtCatalog.ChargeNote, Catalog.RiderChargeBonus);
+
+            // Strings.cs texts that state a rule number (UI chrome like "2 kişi" or the tutorial "1/4" counter is not a rule number).
+            AssertNumbersFrom("ChooseQuests", Strings.ChooseQuests, Catalog.QuestPick);
+            AssertNumbersFrom("ReasonPickThree", Strings.ReasonPickThree, Catalog.QuestPick);
+            AssertNumbersFrom("ChoosePassive", Strings.ChoosePassive, Catalog.PassivePick);
+            AssertNumbersFrom("PlaceUnits", Strings.PlaceUnits, Catalog.MinPlacedCharacters);
+            AssertNumbersFrom("InfoActions", Strings.InfoActions, Catalog.EnergyPerAction, Catalog.MoveAttackEnergy);
+            AssertNumbersFrom("TutorialStep1", Strings.TutorialStep1.Substring(3), Catalog.EnergyPerAction, Catalog.MoveAttackEnergy);
+            AssertNumbersFrom("TutorialStep4", Strings.TutorialStep4.Substring(3), Catalog.PortalQuestsRequired);
+        }
+
+        [Test]
+        public void Theme_SourceHasNoDigitInStringLiterals()
+        {
+            string path = Path.Combine(Application.dataPath, "_Project/Game/Theme/ArtCatalog.cs");
+            Assume.That(File.Exists(path), "source not available (player build)");
+            var literal = new Regex(@"""(?:[^""\\]|\\.)*""");
+            int line = 0;
+            foreach (var src in File.ReadAllLines(path))
+            {
+                line++;
+                string code = src;
+                int comment = code.IndexOf("//", StringComparison.Ordinal);
+                foreach (System.Text.RegularExpressions.Match m in literal.Matches(code))
+                {
+                    if (comment >= 0 && m.Index > comment) break;
+                    if (Regex.IsMatch(m.Value, "^\"[A-Z]-[0-9]+\"$")) continue; // rule-id key (C-10, Q-13 ...), not shown
+                    Assert.That(Regex.IsMatch(m.Value, @"\d"), Is.False, "ArtCatalog.cs:" + line + " literal " + m.Value + " has a digit; build it from Catalog");
+                }
+            }
+        }
         /// <summary>B-15 river tile must not read as Player A (blue) or B (red): clearly different hue and visible contrast.</summary>
         [Test]
         public void Theme_RiverDistinctFromOwnerColours()

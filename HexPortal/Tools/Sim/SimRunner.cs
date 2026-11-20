@@ -59,6 +59,10 @@ namespace HexPortal.Sim
         /// <summary>Contest metrics: tower Health of both seats at the end.</summary>
         public int[] TowerHealthEnd = new int[2];
         public List<int> TowerHitsToDestroy = new List<int>();
+        /// <summary>Contest diagnostics (round-limit games): what stood on the Portal at the end ("empty", "A Bearer", "A blocker", ...)
+        /// and each seat's Bearer distance to the Portal (-1 = no Bearer).</summary>
+        public string PortalOccupantEnd;
+        public int[] BearerDistEnd = { -1, -1 };
         public SortedDictionary<string, int> Events = new SortedDictionary<string, int>();
         public List<double> DecisionMs = new List<double>();
         public List<double> ActionDecisionMs = new List<double>();
@@ -222,6 +226,9 @@ namespace HexPortal.Sim
             }
             rec.Rounds = s.Round;
             for (int seat = 0; seat < 2; seat++) rec.TowerHealthEnd[seat] = s.GetTower((PlayerId)seat).Health;
+            var occ = s.UnitAt(Board.Portal);
+            rec.PortalOccupantEnd = occ == null ? "empty" : (occ.Class == UnitClass.PortalBearer ? "Bearer" : "blocker") + " own=" + (Win.IsPortalOpen(s, occ.Owner) ? "open" : "closed") + " enemy=" + (Win.IsPortalOpen(s, occ.Owner.Opponent()) ? "open" : "closed");
+            foreach (var u in s.Units) if (u.Class == UnitClass.PortalBearer) rec.BearerDistEnd[(int)u.Owner] = Hex.Distance(u.Pos, Board.Portal);
             foreach (var tp in new[] { PlayerId.A, PlayerId.B })
                 if (s.GetTower(tp).Health <= 0) rec.TowerHitsToDestroy.Add(towerHits[(int)tp]);
             rec.ResultKey = ResultKey(s.Result);

@@ -314,7 +314,7 @@ namespace HexPortal.Core
             }
             if (ctx.PortalOpen)
             {
-                if (bearerDist != int.MaxValue) score -= bearerDist * AiWeights.PortalLeadOpen;
+                if (bearerDist != int.MaxValue) score -= bearerDist * (AiTuning.Portal ? AiWeights.BearerLeadOpenStudy : AiWeights.PortalLeadOpen);
             }
             else if (lead != int.MaxValue)
                 score -= lead * (ctx.Completed > 0 ? AiWeights.PortalLeadOneQuest : AiWeights.PortalLead);
@@ -322,6 +322,15 @@ namespace HexPortal.Core
             var onPortal = s.UnitAt(Board.Portal);
             if (onPortal != null && onPortal.Owner == me && ctx.PortalOpen)
                 score += onPortal.Class == UnitClass.PortalBearer ? AiWeights.PortalHoldOpen : -AiWeights.OwnBlockerOnOpenPortal;
+            if (AiTuning.Portal && ctx.PortalOpen && onPortal != null && onPortal.Class != UnitClass.PortalBearer)
+            {
+                // Portal study: an enemy blocker on the own open Portal is a target; the own blocker makes way for the own Bearer
+                // once the Bearer can reach the Portal (this cancels the block bonus below).
+                if (onPortal.Owner != me)
+                    score -= AiWeights.EnemyBlockerOnOwnPortal + AiWeights.EnemyBlockerHealth * onPortal.Health;
+                else if (ctx.EnemyPortalOpen && bearerDist <= AiWeights.PortalBearerReach)
+                    score -= AiWeights.BlockOpenEnemyPortal;
+            }
             foreach (var t in s.Torches) // V-12: a few forward torches, spread out
             {
                 if (t.Owner != me || !ownTower.IsPlaced || Hex.Distance(t.Pos, ownTower.Pos) < AiWeights.TorchMinTowerDistance) continue;
@@ -389,6 +398,7 @@ namespace HexPortal.Core
                         risk += ctx.Ghosts.Contains(e.Id) ? r * AiWeights.GhostRiskPercent / 100 : r;
                     }
                 }
+                if (AiTuning.Portal && ctx.PortalOpen && u.Class == UnitClass.PortalBearer) risk = risk * AiWeights.BearerRiskPercent / 100;
                 score -= risk;
                 if (u.OnOverwatch) score += AiWeights.Overwatch + AiWeights.OverwatchPerThreat * watch;
                 if (enemyTower.IsPlaced)
@@ -412,17 +422,23 @@ namespace HexPortal.Core
             return score;
         }
 
-        /// <summary>AiTuning.Siege (study flag): push the known enemy tower while the own Portal is closed or the tower is weak;
-        /// fall back to defend while known enemies stand close to the own tower. The Bearer and Gatherers keep their own jobs.</summary>
+        /// <summary>AiTuning.Siege (study flag, round 2): push the known enemy tower from the start. Each unit (not the Bearer
+        /// or a Gatherer) is pulled toward attack range of it and rewarded inside that range; a Besieger (U-41) much more;
+        /// tower damage weighs more. Defence only while a known enemy is adjacent to the own tower or has it in attack range:
+        /// then one unit per such enemy holds back.</summary>
         static int SiegeScore(GameState s, Context ctx, List<Unit> own, List<Unit> enemies, Tower ownTower, Tower enemyTower)
         {
             int score = 0, threats = 0;
             if (ownTower.IsPlaced)
                 foreach (var e in enemies)
-                    if (Hex.Distance(e.Pos, ownTower.Pos) <= AiWeights.SiegeThreatRange) threats++;
-            bool weak = enemyTower.Health <= AiWeights.SiegeWeakTower;
-            bool push = enemyTower.IsPlaced && (!ctx.PortalOpen || weak);
-            if (weak) score -= AiWeights.SiegeWeakTowerHealth * enemyTower.Health;
+                {
+                    int d = Hex.Distance(e.Pos, ownTower.Pos);
+                    if (d == 1 || (d >= e.Def.MinRange && d <= e.Def.MaxRange)) threats++;
+                }
+            if (!enemyTower.IsPlaced && !ownTower.IsPlaced) return score;
+            // Unknown enemy tower: aim at the mirror of the own tower (B-04 symmetric board, a guess anyone can make).
+            var target = enemyTower.IsPlaced ? enemyTower.Pos : ownTower.Pos.Mirror();
+            if (enemyTower.IsPlaced) score -= AiWeights.SiegeTowerDamage * enemyTower.Health;
             int defenders = 0;
             foreach (var u in own)
             {
@@ -431,9 +447,12 @@ namespace HexPortal.Core
                 {
                     defenders++; // the first units in list order hold back, one per threat
                     score -= AiWeights.SiegeDefendStep * Math.Max(0, Hex.Distance(u.Pos, ownTower.Pos) - 1);
+                    continue;
                 }
-                else if (push)
-                    score -= AiWeights.SiegeApproachStep * Math.Max(0, Hex.Distance(u.Pos, enemyTower.Pos) - u.Def.MaxRange);
+                int f = u.Class == UnitClass.Besieger ? AiWeights.SiegeBesiegerFactor : 1;
+                int d = Hex.Distance(u.Pos, target);
+                if (enemyTower.IsPlaced && d >= u.Def.MinRange && d <= u.Def.MaxRange) score += f * AiWeights.SiegeInRange;
+                else score -= f * AiWeights.SiegeApproachStep * Math.Max(0, d - u.Def.MaxRange);
             }
             return score;
         }

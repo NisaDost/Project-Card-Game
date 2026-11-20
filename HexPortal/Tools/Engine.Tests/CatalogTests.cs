@@ -252,7 +252,7 @@ namespace HexPortal.Tests
         public void U06_TowerStats()
         {
             var t = Catalog.Tower;
-            Assert.That(t.Health, Is.EqualTo(250));
+            Assert.That(t.Health, Is.EqualTo(200));
             Assert.That(t.Attack, Is.EqualTo(30));
             Assert.That(t.MinRange, Is.EqualTo(1));
             Assert.That(t.MaxRange, Is.EqualTo(2));
@@ -396,7 +396,7 @@ namespace HexPortal.Tests
         [TestCase("Q-11", 2, 0, false, false, TestName = "Q11_DoubleRune")]
         [TestCase("Q-12", 2, 0, false, false, TestName = "Q12_Hunter")]
         [TestCase("Q-13", 80, 0, false, false, TestName = "Q13_Siege")]
-        [TestCase("Q-14", 175, 10, false, true, TestName = "Q14_StrongKeep")]
+        [TestCase("Q-14", 140, 10, false, true, TestName = "Q14_StrongKeep")]
         [TestCase("Q-15", 3, 0, false, false, TestName = "Q15_BiomeMaster")]
         [TestCase("Q-16", 0, 8, false, true, TestName = "Q16_Flawless")]
         [TestCase("Q-17", 1, 0, false, false, TestName = "Q17_Trapper")]

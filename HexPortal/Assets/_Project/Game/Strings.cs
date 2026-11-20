@@ -30,10 +30,10 @@ namespace HexPortal.Game
         public const string Tutorial = "Öğretici";
         public const string TutorialSkip = "Atla";
         public const string TutorialExit = "Çık";
-        public const string TutorialStep1 = "1/4 · Enerji: Önce sağdan bir kart çek. Sonra bir birimine dokun: mavi karolara hareket (1 Enerji), kırmızı hedefe saldırı (1 Enerji). Turuncu hedef ilerle-saldır'dır (2 Enerji). Bir birimini hareket ettir ya da saldır.";
+        public static readonly string TutorialStep1 = "1/4 · Enerji: Önce sağdan bir kart çek. Sonra bir birimine dokun: mavi karolara hareket (" + Catalog.EnergyPerAction + " Enerji), kırmızı hedefe saldırı (" + Catalog.EnergyPerAction + " Enerji). Turuncu hedef ilerle-saldır'dır (" + Catalog.MoveAttackEnergy + " Enerji). Bir birimini hareket ettir ya da saldır.";
         public const string TutorialStep2 = "2/4 · Mana: Kartlar Mana ile oynanır ve yalnızca Kontrol Alanında (birimlerinin ve kulenin yanı) kullanılabilir. Elinden bir kartı vurgulu bir karoya sürükle ya da dokun.";
         public const string TutorialStep3 = "3/4 · Sis: Koyu bulutlar keşfedilmemiş karolardır. Birimlerini ilerleterek sisi aç. Enerjin bittiyse Turu Bitir.";
-        public const string TutorialStep4 = "4/4 · Görevler ve Portal: Görevler düğmesinden gizli görevlerine bak. 2 görevi bitirince merkezdeki Portal açılır; bir birimin orada rakibin turunu atlatırsa kazanırsın.";
+        public static readonly string TutorialStep4 = "4/4 · Görevler ve Portal: Görevler düğmesinden gizli görevlerine bak. " + Catalog.PortalQuestsRequired + " görevi bitirince merkezdeki Portal açılır; bir birimin orada rakibin turunu atlatırsa kazanırsın.";
         public const string TutorialDone = "Öğretici bitti! İstersen bu maça devam et ya da Çık ile menüye dön.";
         public const string TimerOn = "Süre (2 kişi): Açık";
         public const string AiEasy = "Yapay zekâya karşı — Kolay";
@@ -47,11 +47,11 @@ namespace HexPortal.Game
         public const string HandoffTap = "Hazır olunca ekrana dokun";
         public const string PlayerA = "Oyuncu A";
         public const string PlayerB = "Oyuncu B";
-        public const string ChooseQuests = "3 gizli görev seç";
-        public const string ChoosePassive = "1 komutan pasifi seç";
+        public static readonly string ChooseQuests = Catalog.QuestPick + " gizli görev seç";
+        public static readonly string ChoosePassive = Catalog.PassivePick + " komutan pasifi seç";
         public const string Confirm = "Onayla";
         public const string PlaceTower = "Kuleni başlangıç bölgene yerleştir (mavi karolar)";
-        public const string PlaceUnits = "Kartı sürükle ya da karta, sonra karoya dokun. Kartlar hazırlık Manasından düşer; en az 1 karakter.";
+        public static readonly string PlaceUnits = "Kartı sürükle ya da karta, sonra karoya dokun. Kartlar hazırlık Manasından düşer; en az " + Catalog.MinPlacedCharacters + " karakter.";
         public const string FinishSetup = "Yerleşimi bitir";
         public const string EndTurn = "Turu Bitir";
         public const string Overwatch = "Nöbet";
@@ -139,7 +139,7 @@ namespace HexPortal.Game
         public static readonly string ReasonMinCharacters = "En az " + Catalog.MinPlacedCharacters + " karakter yerleştir";
         public const string ReasonSetupMana = "Hazırlık Manası yetmiyor";
         public static readonly string ReasonMoveAttackEnergy = "Enerji yetmiyor (" + Catalog.MoveAttackEnergy + " gerekir)";
-        public const string ReasonPickThree = "3 görev seç";
+        public static readonly string ReasonPickThree = Catalog.QuestPick + " görev seç";
         public const string ReasonNotNow = "Şu an olmaz";
         public const string ReasonNoMana = "Mana yetmiyor";
 
@@ -162,7 +162,7 @@ namespace HexPortal.Game
         public const string InfoEnemyUnit = "Rakip birim";
         public const string InfoOwnTower = "Kulen";
         public const string InfoEnemyTower = "Rakip kule";
-        public static readonly string InfoActions = "Hareket, saldırı, nöbet: 1 Enerji\nİlerle-saldır: " + Catalog.MoveAttackEnergy + " Enerji (tek hamle)";
+        public static readonly string InfoActions = "Hareket, saldırı, nöbet: " + Catalog.EnergyPerAction + " Enerji\nİlerle-saldır: " + Catalog.MoveAttackEnergy + " Enerji (tek hamle)";
 
         /// <summary>UX-13 compact range chip under the Health bar (icon + numbers from the class data).</summary>
         public static string RangeChip(RangeKind kind, int min, int max)

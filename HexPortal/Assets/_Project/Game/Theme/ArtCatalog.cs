@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using HexPortal.Core;
 using HexPortal.Core.Data;
 using UnityEngine;
@@ -74,41 +75,47 @@ namespace HexPortal.Game
         };
 
         public static readonly UnitArt Tower = new UnitArt { Name = "Kule", Icon = "♜", Model = GrayboxModels.Tower, ModelScale = 1f,
-            Ability = "Hareket etmez. Rakibin turunda menzilinde duran, sahaya çıkan ya da saldıran tek birime 1 kez ateş eder" };
+            Ability = "Hareket etmez. Rakibin turunda menzilinde duran, sahaya çıkan ya da saldıran tek birime " + Catalog.TowerShotsPerOpponentTurn + " kez ateş eder" };
 
         /// <summary>UX-11 note on a unit whose move-attack has a charge bonus (U-02 Hücum).</summary>
         public static readonly string ChargeNote = " (+" + Catalog.RiderChargeBonus + " Hücum ile ilerle-saldırda)";
 
+        // Catalog lookups for the texts below: every number in a text comes from here (ArtCatalogTests checks it).
+        static SupportCardDef Card(string id) => Catalog.SupportCards.First(d => d.Id == id);
+        static QuestDef Quest(string id) => Catalog.Quests.First(d => d.Id == id);
+        static PassiveDef Passive(string id) => Catalog.Passives.First(d => d.Id == id);
+        static readonly string Turns = Catalog.TimedEffectTurns + " tur";
+
         public static readonly Dictionary<string, ItemArt> Items = new Dictionary<string, ItemArt>
         {
-            ["C-10"] = new ItemArt { Name = "Öfke", Text = "+2 Saldırı, 2 tur", EffectIcon = "⚔+" },
-            ["C-11"] = new ItemArt { Name = "Dev Gücü", Text = "+1 Saldırı, kalıcı", EffectIcon = "⚔+" },
+            ["C-10"] = new ItemArt { Name = "Öfke", Text = "+" + Card("C-10").Amount + " Saldırı, " + Turns, EffectIcon = "⚔+" },
+            ["C-11"] = new ItemArt { Name = "Dev Gücü", Text = "+" + Card("C-11").Amount + " Saldırı, kalıcı", EffectIcon = "⚔+" },
             ["C-12"] = new ItemArt { Name = "Kalkan", Text = "Sonraki hasarı engeller", EffectIcon = "◈" },
-            ["C-13"] = new ItemArt { Name = "Şifa İksiri", Text = "+5 Can", EffectIcon = "★" },
-            ["C-14"] = new ItemArt { Name = "Rüzgâr Adımı", Text = "Bu tur +2 Hareket", EffectIcon = "★" },
+            ["C-13"] = new ItemArt { Name = "Şifa İksiri", Text = "+" + Card("C-13").Amount + " Can", EffectIcon = "★" },
+            ["C-14"] = new ItemArt { Name = "Rüzgâr Adımı", Text = "Bu tur +" + Card("C-14").Amount + " Hareket", EffectIcon = "★" },
             ["C-15"] = new ItemArt { Name = "Işınlanma", Text = "Dost birimi boş karoya taşır", EffectIcon = "★" },
-            ["C-16"] = new ItemArt { Name = "Zayıflık", Text = "−2 Saldırı, 2 tur", EffectIcon = "⚔−" },
-            ["C-17"] = new ItemArt { Name = "Zehir", Text = "Tur başında −2 Can, 2 tur", EffectIcon = "☠" },
-            ["C-18"] = new ItemArt { Name = "İtme", Text = "Düz yönde 2 karo iter", EffectIcon = "★" },
-            ["C-19"] = new ItemArt { Name = "Kök Salma", Text = "Hareket edemez, 2 tur", EffectIcon = "⚓" },
-            ["C-20"] = new ItemArt { Name = "Diken Tuzağı", Text = "Tuzak: 3 hasar", EffectIcon = "★" },
+            ["C-16"] = new ItemArt { Name = "Zayıflık", Text = "−" + Card("C-16").Amount + " Saldırı, " + Turns, EffectIcon = "⚔−" },
+            ["C-17"] = new ItemArt { Name = "Zehir", Text = "Tur başında −" + Card("C-17").Amount + " Can, " + Turns, EffectIcon = "☠" },
+            ["C-18"] = new ItemArt { Name = "İtme", Text = "Düz yönde " + Card("C-18").Amount + " karo iter, çarparsa " + Catalog.PushCollisionDamage + " hasar", EffectIcon = "★" },
+            ["C-19"] = new ItemArt { Name = "Kök Salma", Text = "Hareket edemez, " + Turns, EffectIcon = "⚓" },
+            ["C-20"] = new ItemArt { Name = "Diken Tuzağı", Text = "Tuzak: " + Card("C-20").Amount + " hasar", EffectIcon = "★" },
             ["C-21"] = new ItemArt { Name = "Ayna Tuzağı", Text = "Tuzak: başlangıca ışınlar", EffectIcon = "★" },
             ["Q-10"] = new ItemArt { Name = "Rün Bekçisi", Text = "Aynı rün taşını tut" },
             ["Q-11"] = new ItemArt { Name = "Çift Rün", Text = "İki farklı rün taşında birimin olsun" },
-            ["Q-12"] = new ItemArt { Name = "Avcı", Text = "2 düşman birimi yok et" },
-            ["Q-13"] = new ItemArt { Name = "Kuşatma", Text = "Rakip kuleye toplam 10 hasar ver" },
-            ["Q-14"] = new ItemArt { Name = "Sağlam Kale", Text = "10. raunt sonunda kule Canı 14 veya üstü" },
-            ["Q-15"] = new ItemArt { Name = "Biyom Ustası", Text = "3 birimin aynı anda kendi biyomunda" },
-            ["Q-16"] = new ItemArt { Name = "Kayıpsız", Text = "8. raunt sonuna kadar birim kaybetme" },
+            ["Q-12"] = new ItemArt { Name = "Avcı", Text = Quest("Q-12").Amount + " düşman birimi yok et" },
+            ["Q-13"] = new ItemArt { Name = "Kuşatma", Text = "Rakip kuleye toplam " + Quest("Q-13").Amount + " hasar ver" },
+            ["Q-14"] = new ItemArt { Name = "Sağlam Kale", Text = Quest("Q-14").Round + ". raunt sonunda kule Canı " + Quest("Q-14").Amount + " veya üstü" },
+            ["Q-15"] = new ItemArt { Name = "Biyom Ustası", Text = Quest("Q-15").Amount + " birimin aynı anda kendi biyomunda" },
+            ["Q-16"] = new ItemArt { Name = "Kayıpsız", Text = Quest("Q-16").Round + ". raunt sonuna kadar birim kaybetme" },
             ["Q-17"] = new ItemArt { Name = "Tuzakçı", Text = "Tuzağın bir düşmanda tetiklensin" },
             ["Q-18"] = new ItemArt { Name = "Kaynak Lordu", Text = "Kaynak karosunu tut" },
-            ["Q-19"] = new ItemArt { Name = "Derin Akın", Text = "Rakip başlangıç bölgesinde 2 birimin olsun" },
-            ["P-01"] = new ItemArt { Name = "Son Nefes", Text = "İlk ölen birimin 4 Can ile geri gelir" },
-            ["P-02"] = new ItemArt { Name = "Tuzak Ustası", Text = "Tuzaklar +1 hasar verir" },
-            ["P-03"] = new ItemArt { Name = "Hızlı Başlangıç", Text = "3. rauntta +2 Mana" },
-            ["P-04"] = new ItemArt { Name = "Kalın Duvar", Text = "Kulene gelen ilk 5 hasar engellenir" },
-            ["P-05"] = new ItemArt { Name = "Pazarcı", Text = "İlk Pazar alımında +1 kör kart" },
-            ["P-06"] = new ItemArt { Name = "Portal Bekçisi", Text = "Portal'a giren rakip 3 hasar alır" },
+            ["Q-19"] = new ItemArt { Name = "Derin Akın", Text = "Rakip başlangıç bölgesinde " + Quest("Q-19").Amount + " birimin olsun" },
+            ["P-01"] = new ItemArt { Name = "Son Nefes", Text = "İlk ölen birimin " + Passive("P-01").Amount + " Can ile geri gelir" },
+            ["P-02"] = new ItemArt { Name = "Tuzak Ustası", Text = "Tuzaklar +" + Passive("P-02").Amount + " hasar verir" },
+            ["P-03"] = new ItemArt { Name = "Hızlı Başlangıç", Text = Passive("P-03").Round + ". rauntta +" + Passive("P-03").Amount + " Mana" },
+            ["P-04"] = new ItemArt { Name = "Kalın Duvar", Text = "Kulene gelen ilk " + Passive("P-04").Amount + " hasar engellenir" },
+            ["P-05"] = new ItemArt { Name = "Pazarcı", Text = "İlk Pazar alımında +" + Passive("P-05").Amount + " kör kart" },
+            ["P-06"] = new ItemArt { Name = "Portal Bekçisi", Text = "Portal'a giren rakip " + Passive("P-06").Amount + " hasar alır" },
             ["E-10"] = new ItemArt { Name = "Deprem", Text = "" },
             ["E-11"] = new ItemArt { Name = "Biyom Kayması", Text = "" },
             ["E-12"] = new ItemArt { Name = "Rün Yağmuru", Text = "" },

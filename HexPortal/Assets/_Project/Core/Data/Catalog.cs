@@ -73,7 +73,7 @@ namespace HexPortal.Core.Data
             new UnitDef("U-44", UnitClass.PortalBearer, 0, 10, 80, 3, 2, RangeKind.Adjacent, 1, 1);
 
         //                                        hp  atk min max sight move
-        public static readonly TowerDef Tower = new TowerDef(250, 30, 1, 2, 2, 0); // U-06 (v3.4)
+        public static readonly TowerDef Tower = new TowerDef(200, 30, 1, 2, 2, 0); // U-06 (v4.3)
         public const int TowersPerPlayer = 1;        // U-06
         // U-27: a tower shot always deals Tower.Attack damage, no biome/buff/debuff.
         public const int TowerShotsPerOpponentTurn = 1; // U-27
@@ -165,7 +165,7 @@ namespace HexPortal.Core.Data
             new QuestDef("Q-11", "DoubleRune",     2,     0,    false, false), // units on 2 different rune stones
             new QuestDef("Q-12", "Hunter",         2,     0,    false, false), // kill 2 enemy units
             new QuestDef("Q-13", "Siege",          80,    0,    false, false), // 80 damage to enemy tower (v3.4)
-            new QuestDef("Q-14", "StrongKeep",     175,   10,   false, true),  // tower health >= 175 at end of round 10 (v3.4)
+            new QuestDef("Q-14", "StrongKeep",     140,   10,   false, true),  // tower health >= 140 at end of round 10 (v4.3)
             new QuestDef("Q-15", "BiomeMaster",    3,     0,    false, false), // 3 units on own biome
             new QuestDef("Q-16", "Flawless",       0,     8,    false, true),  // no unit lost until end of round 8 (v3.1)
             new QuestDef("Q-17", "Trapper",        1,     0,    false, false), // own trap triggers on an enemy

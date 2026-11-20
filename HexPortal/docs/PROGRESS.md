@@ -17,6 +17,14 @@ Milestone definitions and "done" criteria: GDD §17.
 | M7 Demo polish (Faz 2) | ◐ Partly done | Done: animations (M7b), plan arrows (M7e), procedural low-poly visuals (M7a), tutorial (M7d). Sound deferred to M8 |
 | M8 Art phase | ⏳ Later | UI design, character names/models and sounds replaced via `ArtCatalog.cs`; rules/stats unchanged. Starts when user tests and bug fixes calm down |
 
+## ⚠ WORK IN PROGRESS — read first (2026-11-12, PM)
+
+**Last stable commit: d0912b9** (GDD v4.2, Bearer spawns in front of own tower; tuning flags off). The working tree has **uncommitted v4.3 work** — do not build from it, do not discard it:
+- Done in the tree: GDD v4.3 copied (Tower Health 200, Q-14 threshold 140, U-30 tower 6–8 hits); Catalog + tests updated; ArtCatalog texts now built from Catalog (+2 tests passing). Unity compiles with 0 errors. Targeted engine tests green; full engine run not repeated.
+- Not done: (1) **UI regression suite is red** (24 touch tests: taps don't arrive, even after the user focused the Editor) — find out whether it is focus/Editor state or a real regression (compare against d0912b9). (2) Make the two AI flags (siege + portal) the default and remove the flags — `AI02_DefendsItsTowerWhenThreatened` failed with them on; fix the AI/test. (3) `Tools/Sim/SimReport.cs` contest-diagnostic section may be partly lost (accidental revert); restore it. (4) Full tests + suite green → commit → update this Handoff.
+- PM decision behind v4.3 (Sim, 1000 games, flags on, tower 200): median 12 rounds, W-01 47%, W-02 33%, W-03 19%, A 54% — all targets met. A Portal blocker remains in ~65% of round-20 games; left as legitimate defence until human tests.
+- GUI: `docs/ui/gui-plan.md` + `gui-mockup.html` await the user's approval (open questions: detail panel on the right? tower icon instead of avatar?). Do not implement GUI before approval.
+
 ## Handoff (2026-11-12)
 
 **State:** GDD v4.1 (6cf9a9c); the master copy is `C:\Users\Dev\Documents\GDD.md`, kept identical to `docs/GDD.md`. The code implements v4.1: the Portal Bearer spawns next to the own unit closest to the Portal (or next to the tower if that unit has no free neighbour), has Move 3 and is nimble. All v4.0 reviewer clarifications are applied. 623 engine tests green, PlayMode 63/65 (2 seed-sampling tests skipped), console 0 errors. Working tree clean. No push.

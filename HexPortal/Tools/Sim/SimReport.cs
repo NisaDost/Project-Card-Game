@@ -24,6 +24,8 @@ namespace HexPortal.Sim
         public int TowerHealth;
         /// <summary>Tuning study only: GreedyAi strategic siege/defence targeting (AiTuning.Siege).</summary>
         public bool AiSiege;
+        /// <summary>Tuning study only: GreedyAi Portal contest weights (AiTuning.Portal).</summary>
+        public bool AiPortal;
 
         /// <summary>Distinct runs: game i (0-based) of seed S uses match seed S × SeedStride + i + 1.</summary>
         public const ulong SeedStride = 1000000UL;
@@ -76,6 +78,7 @@ namespace HexPortal.Sim
         {
             var specs = o.Specs();
             AiTuning.Siege = o.AiSiege;
+            AiTuning.Portal = o.AiPortal;
             var records = new GameRecord[specs.Count];
             if (o.Parallel) System.Threading.Tasks.Parallel.For(0, specs.Count, i => records[i] = SimRunner.Play(specs[i], o.Timing));
             else for (int i = 0; i < specs.Count; i++) records[i] = SimRunner.Play(specs[i], o.Timing);

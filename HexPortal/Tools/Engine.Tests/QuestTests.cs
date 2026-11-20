@@ -212,7 +212,7 @@ namespace HexPortal.Tests
         public void Q14_JudgedAtTheEndOfRoundTen_CompleteOrFail_Public()
         {
             var b = new TestBoard().Round(10).Quests(A, "Q-14").Quests(B, "Q-14")
-                .Tower(A, TestBoard.DefaultTowerA, 175).Tower(B, TestBoard.DefaultTowerB, 174);
+                .Tower(A, TestBoard.DefaultTowerA, 140).Tower(B, TestBoard.DefaultTowerB, 139);
             var s = b.Build();
             var ev = End(s); // A's turn end in round 10: not yet
             Assert.That(ev.OfType<QuestCompleted>().Concat<GameEvent>(ev.OfType<QuestFailed>()), Is.Empty);
