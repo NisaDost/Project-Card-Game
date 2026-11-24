@@ -75,3 +75,10 @@ Short, dated technical notes that are not in `docs/PROGRESS.md`. PROGRESS holds 
 - Bearer Move 1 kills Portal wins (W-01 1.7%). The Bearer spawns about 6 cells from the Portal and dies on the way. The blocker rule alone does nothing while the Bearer can't arrive.
 - `--bearer-move M` changes the readonly `Catalog.PortalBearer.Move` by reflection, only inside the Sim process. It is a study shortcut; don't copy it into game code. `Movement.StudyBearerOnlyPortal` is a static study switch (default false) and does not cover pushes, teleports or Assassin landings.
 - Stop Play mode and stop all agents before a pause. The Editor can stay open.
+
+## 2026-11-24 (GUI 3.1–3.4)
+- Drawn icons live in `Game/UI/Icons.cs`. A test forbids emoji and pictographs in every client `.cs`/`.uxml`.
+- Detail preview: `Views/DetailPreview.cs` (an ortho camera on layer 31 at (5000, 0, 5000) renders to a RenderTexture, and the model is fitted from its bounds). The camera uses a permanent off-centre projection (`CameraRig.ScreenShift`); picking goes through the same matrix.
+- Market drawer: a tap outside it is consumed by a root TrickleDown handler for that pointer id, covering the down, the repeated InputForUI downs, the moves and the up. Tests open the drawer by tap before drawing.
+- Captures: `capture_game_view --width 1920 --height 1080` returns base64 (there is no `--path`). Decode it with `grep -oE '"base64":"[^"]+'` and `base64 -d`. The staging tests (`Gui33CaptureStaging`, `V42CaptureStaging`) hold UI states for capture and are run with `--include_explicit true --filter`.
+- Stop old background agents before a new phase. A finished agent can still have background work that touches files.

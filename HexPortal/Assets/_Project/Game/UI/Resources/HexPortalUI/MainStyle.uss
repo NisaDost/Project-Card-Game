@@ -405,3 +405,38 @@ Label { color: rgb(245, 245, 250); -unity-font-style: bold; }
 .pause-panel .btn { min-height: 144px; height: 144px; margin: 4px 0; font-size: 32px; flex-shrink: 0; }
 .pause-panel .pause-row { flex-shrink: 0; }
 .pause-panel .pause-row > .btn { font-size: 26px; white-space: nowrap; margin-left: 4px; margin-right: 4px; }
+
+/* GUI 3.4 pause / settings: a dark scrim (prototype .overlay) with a compact box below the turn bar.
+   Two-column rows keep it short; every button stays a 144-unit (48 dp) target. */
+.scrim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(6, 8, 12, 0.72);
+    align-items: center; justify-content: flex-start; padding-top: 128px; display: none; }
+.pause-panel { top: 0; left: 0; right: 0; bottom: 0; max-height: none; border-width: 0; border-radius: 0; }
+.pause-box { position: relative; left: auto; right: auto; top: auto; display: flex; width: 640px; max-height: 920px; padding: 14px 22px; }
+.pause-box .popup-head { min-height: 56px; margin-bottom: 6px; padding-bottom: 4px; }
+.pause-box .popup-title { font-size: 34px; -unity-text-align: middle-center; }
+.pause-box .btn { min-height: 144px; height: 144px; margin: 4px 0; font-size: 26px; flex-shrink: 0; }
+.pause-box .pause-row > .btn { flex-grow: 1; flex-basis: 0; font-size: 24px; white-space: normal; margin-left: 4px; margin-right: 4px; width: auto; }
+.pause-box .pause-row { flex-shrink: 0; margin-left: -4px; margin-right: -4px; }
+.pause-box > .btn.big { width: auto; }
+
+/* GUI 3.4 main menu: same scrim colour, a narrower card with compact buttons. */
+.screen.scrim-menu { background-color: rgb(14, 17, 28); }
+.scrim-menu .menu-card { padding: 22px 28px; }
+.scrim-menu .menu-card .screen-title.huge { font-size: 72px; margin-bottom: 8px; }
+.scrim-menu .menu-grid { width: 1000px; }
+.scrim-menu .menu-card .btn.big { width: 480px; min-height: 144px; height: 144px; font-size: 28px; margin: 5px 6px; }
+
+/* GUI 3.4 Market drawer: below the event log, height fits its content; "Yenile" is a normal button at the row end. */
+.market-box { top: 344px; padding: 12px 16px; align-items: flex-start; }
+.market-head { margin-bottom: 8px; align-items: center; }
+.market-head-text { flex-direction: row; align-items: center; flex-grow: 1; }
+.btn.refresh { align-self: flex-end; width: auto; min-width: 144px; height: 144px; min-height: 144px; margin: 0 0 0 14px; padding: 0 18px; }
+.btn.refresh .btn-content > Label { font-size: 24px; white-space: nowrap; }
+
+/* GUI 3.4 cards: summary chips on one line (compact icon + number); the name auto-shrinks from code (GameUi.FitName). */
+.card .card-sum { flex-wrap: nowrap; height: 30px; overflow: hidden; }
+.card-sum > .stat-chip { padding: 0 1px; margin: 0 1px; flex-shrink: 0; }
+.card .card-sum > .stat-chip > Label { font-size: 13px; }
+.card-sum > .stat-chip > .icon { width: 11px; height: 11px; margin-right: 0; }
+.card .card-sum > .stat-chip.fx { flex-shrink: 1; max-width: 132px; }
+.card .card-name.wrap { white-space: normal; height: 40px; }

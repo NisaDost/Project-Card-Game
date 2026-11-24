@@ -113,8 +113,10 @@
              closes it and is consumed (GameUi). -->
         <ui:VisualElement name="market-box" class="market-box">
             <ui:VisualElement class="market-head" picking-mode="Ignore">
-                <ui:Label name="market-title" class="market-title" picking-mode="Ignore" />
-                <ui:Label name="market-sub" class="market-sub" picking-mode="Ignore" />
+                <ui:VisualElement class="market-head-text" picking-mode="Ignore">
+                    <ui:Label name="market-title" class="market-title" picking-mode="Ignore" />
+                    <ui:Label name="market-sub" class="market-sub" picking-mode="Ignore" />
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="market-row" picking-mode="Ignore">
                 <ui:Button name="market-0" class="btn market" />
@@ -122,8 +124,8 @@
                 <ui:Button name="market-2" class="btn market" />
                 <ui:VisualElement class="hand-sep" picking-mode="Ignore" />
                 <ui:Button name="blind-btn" class="btn market blind" />
+                <ui:Button name="refresh-btn" class="btn refresh" />
             </ui:VisualElement>
-            <ui:Button name="refresh-btn" class="btn refresh" />
         </ui:VisualElement>
         <!-- UX-11 (GUI 3.2): detail panel on the right for a tapped unit, tower or card (display only, fixed size) -->
         <ui:VisualElement name="info-panel" class="info-panel">
@@ -150,18 +152,23 @@
             <ui:Label name="quest-text" class="popup-text" />
         </ui:ScrollView>
     </ui:VisualElement>
-    <ui:VisualElement name="pause-panel" class="popup pause-panel">
+    <!-- GUI 3.4: the pause panel is a full-screen dark scrim; the compact menu box sits below the turn bar -->
+    <ui:VisualElement name="pause-panel" class="scrim pause-panel">
+    <ui:VisualElement name="pause-box" class="popup pause-box">
         <ui:VisualElement class="popup-head">
             <ui:Label name="pause-title" class="popup-title" />
         </ui:VisualElement>
         <ui:Button name="pause-resume" class="btn big pri" />
-        <ui:Button name="pause-timer" class="btn big" />
-        <ui:Button name="pause-vibration" class="btn big" />
+        <ui:VisualElement class="popup-row pause-row">
+            <ui:Button name="pause-timer" class="btn big" />
+            <ui:Button name="pause-vibration" class="btn big" />
+        </ui:VisualElement>
         <ui:VisualElement class="popup-row pause-row">
             <ui:Button name="pause-sound" class="btn big" />
             <ui:Button name="pause-devinfo" class="btn big" />
         </ui:VisualElement>
         <ui:Button name="pause-menu" class="btn big" />
+    </ui:VisualElement>
     </ui:VisualElement>
     <ui:VisualElement name="confirm-panel" class="popup">
         <ui:Label name="confirm-text" class="popup-text" />
@@ -190,7 +197,7 @@
         <ui:Label name="result-reason" class="screen-sub" />
         <ui:Button name="result-menu" class="btn big" />
     </ui:VisualElement>
-    <ui:VisualElement name="screen-menu" class="screen opaque">
+    <ui:VisualElement name="screen-menu" class="screen opaque scrim-menu">
         <ui:VisualElement class="menu-card">
         <ui:Label name="menu-title" class="screen-title huge" />
         <ui:VisualElement class="menu-grid">

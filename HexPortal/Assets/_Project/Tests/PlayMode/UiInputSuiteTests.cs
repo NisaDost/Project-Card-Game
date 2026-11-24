@@ -717,6 +717,63 @@ namespace HexPortal.Game.Tests
                 Assert.That(Overlaps(prompt.worldBound, Q("market-box").worldBound), Is.False, "legend clear of the drawer");
         }
 
+        // ---------- GUI 3.4: drawer below the event log, card names and chips ----------
+
+        /// <summary>The open drawer never covers the top-left event log (even at its maximum height).</summary>
+        [UnityTest]
+        public IEnumerator Gui34_DrawerClearOfEventLog()
+        {
+            yield return FastForwardOrIgnore(v => v.Round >= 2 && v.Hand.Count < Catalog.HandLimit, "pending draw", true, true, 7, 8, 9);
+            yield return OpenMarketByTap();
+            var box = Q("market-box").worldBound;
+            var log = Q("event-log");
+            Assert.That(log.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex), "the log stays visible with the drawer open");
+            var lb = log.worldBound;
+            float maxBottom = lb.yMin + Mathf.Max(lb.height, log.resolvedStyle.maxHeight.value);
+            Assert.That(Overlaps(box, lb), Is.False, "drawer " + box + " overlaps the log " + lb);
+            Assert.That(box.yMin, Is.GreaterThanOrEqualTo(maxBottom - 0.5f), "drawer below the log's maximum height");
+            var hand = Q("hand").worldBound;
+            Assert.That(box.yMax, Is.LessThanOrEqualTo(Q("hand-chars").worldBound.yMin + 0.5f), "drawer above the hand cards " + hand);
+            // Height fits the content: no empty band under the card row.
+            var row = Q("market-0").parent.worldBound;
+            Assert.That(box.yMax - row.yMax, Is.LessThan(40f), "no empty space below the cards");
+        }
+
+        static IEnumerable<VisualElement> VisibleCards()
+        {
+            foreach (var c in Ui.Root.Query(className: "card").ToList())
+                if (c.name != "drag-card" && !c.ClassListContains("back") && c.resolvedStyle.display == DisplayStyle.Flex && c.worldBound.width > 1f
+                    && c.Q<Label>("card-name") != null)
+                    yield return c;
+        }
+
+        /// <summary>Card names are never cut (hand + Market) and the summary chips sit on one line inside the card.</summary>
+        [UnityTest]
+        public IEnumerator Gui34_CardNamesAndChipsFit()
+        {
+            yield return FastForwardOrIgnore(v => v.Round >= 2 && v.Hand.Count >= 3 && v.Hand.Count < Catalog.HandLimit, "hand + draw", true, true, 7, 8, 9);
+            yield return OpenMarketByTap();
+            yield return Settle();
+            int n = 0;
+            foreach (var card in VisibleCards())
+            {
+                n++;
+                var name = card.Q<Label>("card-name");
+                Assert.That(GameUi.NameFits(name), Is.True, "name '" + name.text + "' fits (" + name.contentRect.width + " wide, font " + name.resolvedStyle.fontSize + ")");
+                var sum = card.Q("card-stats");
+                var sb = sum.worldBound;
+                float top = -1f;
+                foreach (var chip in sum.Children())
+                {
+                    var cb = chip.worldBound;
+                    if (top < 0f) top = cb.yMin;
+                    Assert.That(cb.yMin, Is.EqualTo(top).Within(1f), "'" + name.text + "' chips on one line");
+                    Assert.That(cb.xMin >= sb.xMin - 0.5f && cb.xMax <= sb.xMax + 0.5f, Is.True, "'" + name.text + "' chip inside the card " + cb + " / " + sb);
+                }
+            }
+            Assert.That(n, Is.GreaterThanOrEqualTo(4), "hand and Market cards sampled");
+        }
+
         // ---------- UX-16 markers ----------
 
         [UnityTest]

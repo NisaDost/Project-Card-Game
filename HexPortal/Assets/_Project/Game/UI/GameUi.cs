@@ -910,6 +910,7 @@ namespace HexPortal.Game
             top.Add(cost); top.Add(icon);
             var name = new Label(CardName(card)) { pickingMode = PickingMode.Ignore, name = "card-name" };
             name.AddToClassList("card-name");
+            name.RegisterCallback<GeometryChangedEvent>(e => FitName((Label)e.target)); // GUI 3.4: never cut a name
             var stats = new VisualElement { pickingMode = PickingMode.Ignore, name = "card-stats" };
             stats.AddToClassList("card-stats"); stats.AddToClassList("card-sum"); // GUI 3.3 summary chips
             if (card.IsCharacter)
@@ -925,6 +926,36 @@ namespace HexPortal.Game
             noteLabel.AddToClassList("card-note");
             el.Add(top); el.Add(name); el.Add(stats); el.Add(noteLabel);
             return el;
+        }
+
+        const float NameFontMax = 20f, NameFontMin = 14f;
+
+        /// <summary>GUI 3.4: shrinks a card name to fit its row (down to <see cref="NameFontMin"/>); a name that still does
+        /// not fit wraps to 2 lines at the minimum size. Text width scales linearly with the font size.</summary>
+        static void FitName(Label l)
+        {
+            float w = l.contentRect.width;
+            if (w < 1f || string.IsNullOrEmpty(l.text)) return;
+            float cur = l.resolvedStyle.fontSize;
+            if (cur < 1f) return;
+            float need = l.MeasureTextSize(l.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
+            float fit = Mathf.Floor(Mathf.Min(NameFontMax, cur * w / Mathf.Max(1f, need)) * 2f) / 2f; // 0.5 steps
+            if (need > w + 0.5f || (fit > cur + 0.5f && !l.ClassListContains("wrap")))
+            {
+                bool wrap = fit < NameFontMin;
+                l.EnableInClassList("wrap", wrap);
+                l.style.fontSize = wrap ? NameFontMin : Mathf.Min(fit, NameFontMax);
+            }
+        }
+
+        /// <summary>True when a card name is fully shown (test hook): one line that fits, or at most two wrapped lines.</summary>
+        public static bool NameFits(Label l)
+        {
+            float w = l.contentRect.width, h = l.contentRect.height;
+            if (!l.ClassListContains("wrap"))
+                return l.MeasureTextSize(l.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x <= w + 0.5f;
+            var s = l.MeasureTextSize(l.text, w, VisualElement.MeasureMode.Exactly, 0f, VisualElement.MeasureMode.Undefined);
+            return s.y <= h + 0.5f;
         }
 
         static void StatChip(VisualElement row, string icon, string cls, string value)

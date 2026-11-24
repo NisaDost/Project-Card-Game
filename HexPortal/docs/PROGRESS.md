@@ -19,7 +19,7 @@ Milestone definitions and "done" criteria: GDD §17.
 
 ## ⚠ WORK IN PROGRESS — read first (2026-11-20, Dev)
 
-**Branch wip/v4.3 (= origin main ccc606e at the start of 3.1). Last stable commit: GUI 3.1 (see Session log).** The working tree is clean. Paused: the user is taking a break, so start nothing until the PM sends "devam".
+**Branch wip/v4.3. Last stable commit: GUI 3.4 (see Session log). Ready for the user's device build (APK from the Editor).** The working tree is clean. Paused: the user is taking a break, so start nothing until the PM sends "devam".
 
 **Done:**
 - Step 1 (b3ec812): v4.3 closed. The AI siege and Portal contest are the default, `SiegeThreat` 500. The UI-suite red was Editor state, not code.
@@ -151,6 +151,7 @@ Notes from M4 (still valid):
 - 2026-09-29 — `Tools/Core.Build` (netstandard2.1) is built by `dotnet test`, so Core API use that Unity doesn't have fails the test run.
 
 ## Session log
+- 2026-11-24 — (Dev 2) GUI 3.4 polish: scrim + compact 2-column pause menu below the turn bar, main menu same style, Market drawer below the event log and content-height (Yenile at the row end), card names auto-shrink 20→14 then wrap to 2 lines, one-line chips. PlayMode 74/76 (2 skipped). Ready for device test.
 - 2026-11-24 — (Dev 2) GUI 3.3: Market drawer on the left (toggle-only button, outside tap closes and is consumed, 3 vertical cards + face-down blind draw + refresh), detail panel on the right edge with a permanent off-centre camera shift, grouped vertical hand (Tuzak|Karakter|Buff/Debuff) with chips, prototype-styled menus, one-line legend, compact Torch. GDD v4.5 text (U-10/C-18/P-06) committed. PlayMode 72/74 (2 skipped).
 - 2026-11-24 — (Dev 2) GDD v4.5: U-44 Move 2; W-01 only the Bearer may stand on the Portal (Movement.MayStandOn: moves, move-attack approach, C-18 push stops one cell earlier + collision, Assassin landing; deploy/teleport/trap already excluded; P-01/Mirror home-only). AI blocker logic removed; study flags removed except --tower-health. GUI 3.2: right detail panel (fixed size, auto-fit 3D preview), compact tags with overlap avoidance, dev overlay behind a Settings toggle. 634 green, PlayMode 69/71. Sim 1×1000: median 15, W-01 37.3%, W-02 38.1%, W-03 24.6%, A 51.7%, max 112 ms. Open: GDD text C-18/U-10 still says non-Bearers may stand on the Portal.
 - 2026-11-24 — (Dev 2) GUI 3.1: angled camera (51°), anchored HUD skeleton, tower-icon profiles (active grows), drawn icons (Icons.cs, no emoji/pictographs; test), Mana/Energy icon+colour everywhere, HP value on unit tags. PlayMode 66/68 (2 skipped). Sim A (Move 2 + bearer-only-portal, 1000): median 15, W-01 36.9%, W-02 37.9%, W-03 25.2%, A 51.9%, max decision 907 ms. Next: 3.2 detail panel, 3.3 market/hand/menus.
