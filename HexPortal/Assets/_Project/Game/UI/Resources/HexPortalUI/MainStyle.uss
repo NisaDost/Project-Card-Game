@@ -128,8 +128,8 @@ Label { color: rgb(245, 245, 250); -unity-font-style: bold; }
 .btn.overwatch { min-height: 144px; background-color: rgb(130, 65, 165); border-color: rgb(220, 170, 255); font-size: 34px; margin-bottom: 8px; }
 .btn.selected { border-color: rgb(255, 230, 80); border-width: 8px; background-color: rgb(70, 110, 60); }
 
-.prompt { position: absolute; left: 30%; right: 30%; bottom: 236px; font-size: 26px; -unity-text-align: middle-center;
-    background-color: rgba(0, 0, 0, 0.6); border-radius: 12px; padding: 6px; white-space: normal; }
+.prompt { position: absolute; left: 22%; right: 26%; bottom: 250px; font-size: 24px; -unity-text-align: middle-center;
+    background-color: rgba(16, 20, 27, 0.88); border-radius: 22px; padding: 6px 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-text-overflow-position: end; }
 .notice { position: absolute; left: 30%; right: 30%; top: 150px; max-height: 50px; font-size: 26px; overflow: hidden; -unity-text-align: middle-center;
     padding: 4px 10px; border-radius: 12px; background-color: rgba(20, 20, 30, 0.85); display: none; white-space: normal; }
 .notice.bad { background-color: rgba(170, 30, 30, 0.92); }
@@ -170,7 +170,7 @@ Label { color: rgb(245, 245, 250); -unity-font-style: bold; }
 .hand-group { flex-direction: row; align-items: flex-end; margin: 0 10px; }
 
 /* ---------- UX-11 detail panel (GUI 3.2): right side, card style, FIXED size for every item; display only ---------- */
-.info-panel { position: absolute; right: 324px; top: 130px; width: 440px; height: 670px; padding: 18px 20px;
+.info-panel { position: absolute; right: 12px; top: 156px; width: 440px; height: 600px; padding: 18px 20px;
     flex-direction: column; align-items: stretch; flex-shrink: 0;
     background-color: rgb(244, 240, 230); border-radius: 22px; border-width: 5px; border-color: rgb(143, 155, 176);
     display: none; overflow: hidden; }
@@ -276,8 +276,6 @@ Label { color: rgb(245, 245, 250); -unity-font-style: bold; }
 .chip-spot { color: rgb(255, 255, 255); -unity-text-outline-width: 1px; -unity-text-outline-color: black; }
 /* v4.0: Overwatch and Torch side by side (UX-02 unit actions); D-05 Market refresh under the slots. */
 .unit-actions { flex-direction: row; }
-.unit-actions > .btn.overwatch { flex-grow: 1; flex-basis: 0; font-size: 28px; }
-.btn.torch { background-color: rgb(190, 110, 30); border-color: rgb(255, 210, 140); margin-left: 6px; }
 .btn.refresh { min-height: 64px; height: 64px; font-size: 24px; margin-top: 4px; background-color: rgb(40, 110, 140); border-color: rgb(140, 220, 255); }
 .btn.refresh.off { background-color: rgb(50, 52, 60); border-color: rgb(80, 82, 92); opacity: 0.55; }
 .btn.market { transition-property: scale, rotate; transition-duration: 0.25s; }
@@ -304,3 +302,106 @@ Label { color: rgb(245, 245, 250); -unity-font-style: bold; }
 .hp-row > .chip > Label { font-size: 18px; }
 .hp-row > .chip-spot > .icon { margin-right: 0; }
 .unit-tag { padding: 0 2px; }
+
+/* ---------- GUI 3.3 (docs/ui/gui-prototype.html): Market on the left, vertical hand cards, unit action items, menus ---------- */
+/* Market button: opens / closes the drawer only. The draw call glows on it while the T-04 draw is pending. */
+.btn.market-toggle { position: absolute; left: 12px; top: 352px; width: 150px; height: 164px; min-width: 144px; min-height: 144px;
+    margin: 0; padding: 6px; flex-direction: column; align-items: center; justify-content: center; border-radius: 16px;
+    background-color: rgb(28, 35, 48); border-width: 3px; border-color: rgb(245, 158, 11); color: rgb(238, 242, 248); }
+.btn.market-toggle:hover { background-color: rgb(37, 46, 62); }
+.btn.market-toggle:active { background-color: rgb(45, 56, 76); border-color: rgb(255, 255, 255); }
+.btn.market-toggle.open { background-color: rgb(52, 42, 20); }
+.btn.market-toggle.call { border-color: rgb(255, 215, 60); border-width: 6px; background-color: rgb(92, 70, 12); }
+.market-toggle .icon { width: 52px; height: 52px; color: rgb(245, 197, 66); }
+.market-toggle Label { font-size: 26px; color: rgb(238, 242, 248); margin: 2px 0 0 0; padding: 0; -unity-text-align: middle-center; }
+.draw-call { position: absolute; left: 12px; top: 524px; width: 150px; font-size: 28px; padding: 4px; margin: 0; }
+
+/* Market drawer: a panel to the right of the Market button; display toggled from code. */
+.market-box { position: absolute; left: 176px; top: 196px; padding: 16px 20px; display: none; flex-direction: column; align-items: center;
+    background-color: rgb(28, 35, 48); border-width: 3px; border-color: rgb(59, 71, 92); border-radius: 20px; }
+.market-head { flex-direction: row; align-items: center; justify-content: space-between; align-self: stretch; margin-bottom: 8px; }
+.market-title { font-size: 30px; margin: 0; padding: 0; }
+.market-sub { font-size: 20px; color: rgb(152, 164, 184); margin: 0 0 0 24px; padding: 0; -unity-font-style: normal; }
+.market-row { flex-direction: row; align-items: flex-end; }
+.btn.market { width: 150px; height: 208px; min-width: 144px; min-height: 144px; margin: 0 7px; padding: 0; border-radius: 14px;
+    background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.btn.market:hover, .btn.market:active { background-color: rgba(0, 0, 0, 0); }
+.btn.market > .card { margin: 0; width: 150px; height: 208px; }
+.btn.market.blind > .card { background-color: rgb(43, 58, 92); border-color: rgb(201, 162, 74); justify-content: center; align-items: center; }
+.card.back .card-icon { flex-grow: 0; height: 80px; color: rgb(233, 217, 168); }
+.card.back .card-icon > .icon { width: 64px; height: 64px; }
+.card.back Label { color: rgb(233, 217, 168); }
+.card.back .card-sum Label { color: rgb(201, 185, 138); font-size: 16px; }
+.btn.market.off { background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.btn.market.empty > .card { background-color: rgb(52, 60, 76); border-color: rgb(80, 90, 108); }
+.btn.refresh { align-self: center; width: 360px; min-height: 144px; height: 144px; margin-top: 12px; background-color: rgb(37, 46, 62);
+    border-width: 3px; border-color: rgb(59, 71, 92); }
+.btn.refresh.off { background-color: rgb(37, 46, 62); border-color: rgb(59, 71, 92); opacity: 0.5; }
+.btn.refresh .btn-content > Label { font-size: 26px; }
+
+/* Vertical hand cards (UX-07): cost badge, art, name, summary chips. Groups Tuzak | Karakter | Buff / Debuff. */
+.hand { height: 236px; }
+.hand-col { flex-direction: column; align-items: center; }
+.hand-label { font-size: 18px; color: rgb(152, 164, 184); margin: 0 0 4px 0; padding: 0; -unity-font-style: normal; }
+.hand-sep { width: 3px; height: 130px; margin: 0 6px 30px 6px; border-radius: 2px; background-color: rgba(255, 255, 255, 0.15); align-self: flex-end; }
+.hand-group { margin: 0 4px; min-height: 208px; }
+.card { width: 150px; height: 208px; padding: 4px 4px 6px 4px; border-width: 5px; }
+.card-top { height: 44px; }
+.card-cost { height: 40px; }
+.card-icon { height: 84px; flex-grow: 0; flex-shrink: 0; }
+.card-icon > .icon { width: 60px; height: 60px; }
+.card-name { height: 28px; font-size: 20px; }
+.card-sum { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; height: 26px; flex-shrink: 0; overflow: hidden; }
+.card-sum > .stat-chip { padding: 0 2px; margin: 0 1px; }
+.card .card-sum > .stat-chip > Label { font-size: 15px; }
+.card-sum > .stat-chip > .icon { width: 13px; height: 13px; }
+.stat-chip.rng { background-color: rgb(171, 124, 246); }
+.stat-chip.fx { background-color: rgb(91, 101, 120); max-width: 136px; overflow: hidden; }
+.card .card-note { height: 18px; font-size: 14px; }
+
+/* Unit action items (UX-02): Torch and Overwatch share one compact style (icon over text). */
+.unit-actions { flex-direction: row; justify-content: flex-end; }
+.btn.action { width: 144px; height: 144px; min-width: 144px; min-height: 144px; margin: 0 0 8px 8px; padding: 4px;
+    background-color: rgb(28, 35, 48); border-width: 3px; border-color: rgb(171, 124, 246); border-radius: 16px; }
+.btn.action:hover { background-color: rgb(37, 46, 62); }
+.btn.action:active { background-color: rgb(52, 44, 76); border-color: rgb(255, 255, 255); }
+.btn.action .btn-content { flex-direction: column; align-items: center; }
+.btn.action .btn-content > .icon { width: 44px; height: 44px; margin: 0 0 4px 0; color: rgb(205, 180, 255); }
+.btn.action .btn-content > Label { font-size: 24px; }
+
+/* Menus (main, pause/settings, confirm, quests): the prototype's dark panel and quiet buttons, a green primary. */
+.popup { background-color: rgb(28, 35, 48); border-width: 3px; border-color: rgb(59, 71, 92); border-radius: 22px; }
+.popup-head { border-color: rgb(59, 71, 92); }
+.menu-card { align-items: center; padding: 30px 40px; background-color: rgb(28, 35, 48); border-width: 3px; border-color: rgb(59, 71, 92); border-radius: 26px; }
+.menu-card .screen-title.huge { font-size: 96px; margin-bottom: 14px; letter-spacing: 2px; }
+.menu-grid { width: 1220px; }
+.menu-card .btn.big { width: 580px; min-height: 144px; font-size: 36px; margin: 8px; }
+.menu-card .btn, .popup .btn { background-color: rgb(37, 46, 62); border-width: 3px; border-color: rgb(59, 71, 92); color: rgb(238, 242, 248); }
+.menu-card .btn:hover, .popup .btn:hover { border-color: rgb(108, 122, 146); background-color: rgb(45, 56, 76); }
+.menu-card .btn:active, .popup .btn:active { background-color: rgb(59, 71, 92); border-color: rgb(255, 255, 255); }
+.menu-card .btn.pri, .popup .btn.pri, .popup .btn.ok { background-color: rgb(63, 191, 111); border-color: rgb(63, 191, 111); color: rgb(6, 36, 15); }
+.menu-card .btn.pri:active, .popup .btn.pri:active, .popup .btn.ok:active { background-color: rgb(90, 220, 140); }
+.menu-card .btn.big.quit { background-color: rgb(58, 30, 34); border-color: rgb(229, 72, 77); color: rgb(255, 180, 182); }
+.popup .btn.off, .popup .btn:disabled { opacity: 0.5; }
+.screen .btn.big { background-color: rgb(37, 46, 62); border-width: 3px; border-color: rgb(59, 71, 92); color: rgb(238, 242, 248); }
+.screen .btn.big:active { background-color: rgb(59, 71, 92); border-color: rgb(255, 255, 255); }
+.screen .btn.big.pri, #result-menu, #quests-confirm { background-color: rgb(63, 191, 111); border-color: rgb(63, 191, 111); color: rgb(6, 36, 15); }
+.screen .btn.big.off { background-color: rgb(37, 46, 62); border-color: rgb(59, 71, 92); color: rgb(125, 127, 136); }
+/* GUI 3.3 vertical card body: cost badge pinned top-left, large art centred, name and summary chips at the bottom. */
+.card .card-top { flex-grow: 1; flex-shrink: 1; height: auto; min-height: 60px; flex-direction: column; align-items: center; justify-content: center; }
+.card .card-cost { position: absolute; left: 0; top: 0; height: 36px; padding: 0 8px 0 4px; }
+.card .card-cost > Label { font-size: 22px; }
+.card .card-cost > .icon { width: 20px; height: 20px; }
+.card .card-icon { flex-grow: 0; height: 70px; width: 100%; margin-top: 22px; }
+.card .card-icon > .icon { width: 62px; height: 62px; }
+.card .card-sum { height: 46px; align-content: center; }
+.card-sum > .stat-chip { margin: 1px; }
+.card.back .card-icon { margin-top: 0; }
+.btn.refresh { justify-content: center; align-items: center; }
+/* GUI 3.3 pause / settings menu: compact header, every row a full 144-unit target, fits a 1080-high screen. */
+.pause-panel { top: 3%; max-height: 94%; padding: 18px 30px; }
+.pause-panel .popup-head { min-height: 72px; margin-bottom: 8px; padding-bottom: 6px; }
+.pause-panel .popup-title { font-size: 40px; }
+.pause-panel .btn { min-height: 144px; height: 144px; margin: 4px 0; font-size: 32px; flex-shrink: 0; }
+.pause-panel .pause-row { flex-shrink: 0; }
+.pause-panel .pause-row > .btn { font-size: 26px; white-space: nowrap; margin-left: 4px; margin-right: 4px; }

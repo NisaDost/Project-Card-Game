@@ -26,9 +26,9 @@ namespace HexPortal.Game
         const float TurnNoticeSeconds = 0.8f;
         const int LogLines = 4;
         const float HandWidth = 1074f;     // .hand width at the 1920 reference (left 520, right 326); fallback before layout
-        const float CardStride = 154f;     // .card width + margins
+        const float CardStride = 158f;     // .card width + margins (GUI 3.3 vertical card 150)
         const float GroupGap = 20f;        // .hand-group horizontal margins (UX-04 three groups)
-        const float DragOffsetX = 73f;     // half a card: the ghost is centred over the finger...
+        const float DragOffsetX = 75f;     // half a card: the ghost is centred over the finger...
         const float DragOffsetY = 200f;    // ...and above it, so the target cell stays visible
 
         readonly MatchController match;
@@ -42,6 +42,8 @@ namespace HexPortal.Game
         VisualElement oppPlate, mePlate, oppDots, questBars, manaGauge, eventBanner; // GUI 3.1 plates
         Label oppPortal, oppName, meName, questCaption, eventText;
         readonly VisualElement marketBox;
+        readonly Button marketBtn;            // GUI 3.3: opens / closes the left Market drawer
+        readonly HashSet<int> swallowed = new HashSet<int>(); // pointers whose press only closed the drawer
         readonly Label drawCall;
         readonly Label timerBank, ownTower, roundLabel, oppTower, oppHand, oppQuests, turnBanner, manaText, energyText,
             timer, prompt, questText, confirmText, toast, notice, eventLog, infoTitle, infoSub, infoText;
@@ -148,9 +150,16 @@ namespace HexPortal.Game
                 Guard(market[i], () => OnDrawSlot(slot));
             }
             root.Q<Label>("market-title").text = Strings.MarketTitle;
+            root.Q<Label>("market-sub").text = Strings.MarketSub;
+            root.Q<Label>("hand-traps-label").text = Strings.HandTraps;
+            root.Q<Label>("hand-chars-label").text = Strings.HandChars;
+            root.Q<Label>("hand-buffs-label").text = Strings.HandBuffs;
             marketBox = root.Q("market-box");
+            marketBtn = root.Q<Button>("market-btn"); marketBtn.text = "";
+            marketBtn.Add(new Icon("deck")); marketBtn.Add(new Label(Strings.MarketButton) { pickingMode = PickingMode.Ignore });
+            marketBtn.clicked += ToggleMarket; // GUI 3.3: only opens / closes the drawer, never refreshes or draws
             drawCall = root.Q<Label>("draw-call"); drawCall.text = Strings.DrawCall;
-            blindBtn = root.Q<Button>("blind-btn"); blindBtn.text = Strings.Blind; Guard(blindBtn, () => OnDrawSlot(DrawCommand.Blind));
+            blindBtn = root.Q<Button>("blind-btn"); blindBtn.text = ""; blindBtn.Add(MakeBlindCard()); Guard(blindBtn, () => OnDrawSlot(DrawCommand.Blind));
             endBtn = root.Q<Button>("end-btn"); Guard(endBtn, OnEnd);
             overwatchBtn = root.Q<Button>("overwatch-btn"); SetIconText(overwatchBtn, "eye", Strings.Overwatch); Guard(overwatchBtn, OnOverwatch);
             torchBtn = root.Q<Button>("torch-btn"); SetIconText(torchBtn, "flame", Strings.Torch); Guard(torchBtn, OnTorch);
@@ -196,6 +205,11 @@ namespace HexPortal.Game
             // wherever the finger goes (board, HUD, off-panel). TrickleDown also sees them if the capture was refused.
             // Runs before any handler, also while the root holds a capture from a press whose up was lost.
             root.RegisterCallback<PointerDownEvent>(e => HealStalePointers(e.pointerId), TrickleDown.TrickleDown);
+            // GUI 3.3: a press outside the open Market drawer only closes it; its down, repeated downs and up are consumed.
+            root.RegisterCallback<PointerDownEvent>(OnMarketOutsideDown, TrickleDown.TrickleDown);
+            root.RegisterCallback<PointerMoveEvent>(e => { if (swallowed.Contains(e.pointerId)) e.StopImmediatePropagation(); }, TrickleDown.TrickleDown);
+            root.RegisterCallback<PointerUpEvent>(e => { if (swallowed.Remove(e.pointerId)) e.StopImmediatePropagation(); }, TrickleDown.TrickleDown);
+            root.RegisterCallback<PointerCancelEvent>(e => { if (swallowed.Remove(e.pointerId)) e.StopImmediatePropagation(); }, TrickleDown.TrickleDown);
             root.RegisterCallback<PointerMoveEvent>(OnCardMove, TrickleDown.TrickleDown);
             root.RegisterCallback<PointerUpEvent>(OnCardUp, TrickleDown.TrickleDown);
             root.RegisterCallback<PointerCancelEvent>(OnCardCancel, TrickleDown.TrickleDown);
@@ -302,7 +316,7 @@ namespace HexPortal.Game
         {
             if (!match.HasMatch) return;
             ResetInput(); // UX-16: one panel at a time (closes info)
-            questPanel.style.display = DisplayStyle.None;
+            questPanel.style.display = DisplayStyle.None; CloseMarket();
             match.Paused = true;
             SyncPauseTexts();
             pausePanel.style.display = DisplayStyle.Flex;
@@ -319,7 +333,7 @@ namespace HexPortal.Game
         public void OpenQuests()
         {
             if (!match.HasMatch || Current != Screen.Board || match.Paused) return;
-            ResetInput();
+            ResetInput(); CloseMarket();
             questPanel.style.display = DisplayStyle.Flex;
         }
 
@@ -456,7 +470,7 @@ namespace HexPortal.Game
             if (s != Screen.Board)
             {
                 if (pausePanel != null) { pausePanel.style.display = DisplayStyle.None; match.Paused = false; }
-                questPanel.style.display = DisplayStyle.None;
+                questPanel.style.display = DisplayStyle.None; CloseMarket();
                 HideInfo();
                 CancelPointers();
                 CancelConfirm();
@@ -627,8 +641,7 @@ namespace HexPortal.Game
             for (int i = 0; i < 3; i++)
             {
                 var card = v.Market[i];
-                SetMarketSlot(market[i], card == null ? null : CardIcon(card), card == null ? "" : card.Cost.ToString(),
-                    card == null ? Strings.SlotName(i) + "\n" + Strings.Empty : CardName(card));
+                SetMarketSlot(market[i], card, i);
                 SetOn(market[i], !setup && HasDraw(i), DrawReason(v, card == null));
             }
             SetOn(blindBtn, !setup && HasDraw(DrawCommand.Blind), DrawReason(v, false));
@@ -639,7 +652,7 @@ namespace HexPortal.Game
             // T-04 step 4: the mandatory draw is called out and the Market/blind area glows until it is done.
             bool call = DrawCallVisible = myTurn && v.DrawPending;
             drawCall.style.display = call ? DisplayStyle.Flex : DisplayStyle.None;
-            marketBox.EnableInClassList("call", call);
+            marketBtn.EnableInClassList("call", call); // GUI 3.3: the Market button glows; the drawer opens on tap
 
             bool canEnd = setup ? Find<FinishSetupCommand>() != null : Find<EndTurnCommand>() != null;
             string finishWhy = SetupFinishReason(v);
@@ -762,38 +775,6 @@ namespace HexPortal.Game
                 fill.style.width = Length.Percent(f * 100f);
                 fill.EnableInClassList("failed", qp.Status == QuestStatus.Failed);
             }
-        }
-
-        /// <summary>A Market slot face (to be replaced by the 3.3 drawer): card icon, Mana cost badge, name.</summary>
-        static void SetMarketSlot(Button b, string icon, string cost, string name)
-        {
-            b.text = "";
-            var face = b.Q("slot-face");
-            if (face == null)
-            {
-                face = new VisualElement { name = "slot-face", pickingMode = PickingMode.Ignore };
-                face.AddToClassList("slot-face");
-                var top = new VisualElement { pickingMode = PickingMode.Ignore };
-                top.AddToClassList("icon-row");
-                var badge = new IconLabel("mana") { name = "slot-cost" };
-                badge.AddToClassList("slot-cost");
-                top.Add(badge);
-                var art = new Icon("star") { name = "slot-icon" };
-                art.AddToClassList("slot-icon");
-                top.Add(art);
-                face.Add(top);
-                var label = new Label { name = "slot-name", pickingMode = PickingMode.Ignore };
-                label.AddToClassList("slot-name");
-                face.Add(label);
-                b.Add(face);
-            }
-            var c = face.Q<IconLabel>("slot-cost");
-            var i = face.Q<Icon>("slot-icon");
-            c.style.display = icon == null ? DisplayStyle.None : DisplayStyle.Flex;
-            i.style.display = icon == null ? DisplayStyle.None : DisplayStyle.Flex;
-            c.text = cost;
-            if (icon != null) i.Kind = icon;
-            face.Q<Label>("slot-name").text = name;
         }
 
         /// <summary>Per frame: clock text (cached strings), toast/notice expiry and two-finger pinch. No allocations.</summary>
@@ -930,23 +911,25 @@ namespace HexPortal.Game
             var name = new Label(CardName(card)) { pickingMode = PickingMode.Ignore, name = "card-name" };
             name.AddToClassList("card-name");
             var stats = new VisualElement { pickingMode = PickingMode.Ignore, name = "card-stats" };
-            stats.AddToClassList("card-stats");
+            stats.AddToClassList("card-stats"); stats.AddToClassList("card-sum"); // GUI 3.3 summary chips
             if (card.IsCharacter)
             {
                 var d = Unit.DefOf(card.Character.Class);
-                StatChip(stats, "sword", "atk", d.Attack);
-                StatChip(stats, "heart", "hp", d.Health);
-                StatChip(stats, "boot", "mv", d.Move);
+                StatChip(stats, "heart", "hp", d.Health.ToString());
+                StatChip(stats, "sword", "atk", d.Attack.ToString());
+                StatChip(stats, "boot", "mv", d.Move.ToString());
+                StatChip(stats, "range", "rng", Strings.RangeChip(d.Range, d.MinRange, d.MaxRange));
             }
+            else StatChip(stats, ArtCatalog.EffectIcon(card.Support.Id), "fx", ArtCatalog.Text(card.Support.Id));
             var noteLabel = new Label(note) { pickingMode = PickingMode.Ignore, name = "card-note" };
             noteLabel.AddToClassList("card-note");
             el.Add(top); el.Add(name); el.Add(stats); el.Add(noteLabel);
             return el;
         }
 
-        static void StatChip(VisualElement row, string icon, string cls, int value)
+        static void StatChip(VisualElement row, string icon, string cls, string value)
         {
-            var c = new IconLabel(icon, value.ToString());
+            var c = new IconLabel(icon, value);
             c.AddToClassList("stat-chip");
             c.AddToClassList(cls);
             row.Add(c);
@@ -1040,7 +1023,7 @@ namespace HexPortal.Game
         void OnDrawSlot(int slot)
         {
             foreach (var c in match.Legal)
-                if (c is DrawCommand d && d.Slot == slot) { ApplyCmd(c); return; }
+                if (c is DrawCommand d && d.Slot == slot) { if (ApplyCmd(c)) CloseMarket(); return; }
         }
 
         void OnEnd()
@@ -1066,6 +1049,85 @@ namespace HexPortal.Game
         {
             var r = Find<RefreshMarketCommand>();
             if (r != null) ApplyCmd(r);
+        }
+
+        // ---------- GUI 3.3 Market drawer (left) ----------
+
+        /// <summary>The Market drawer is open (tests/CLI).</summary>
+        public bool MarketOpen => marketBox.style.display == DisplayStyle.Flex;
+
+        /// <summary>The Market button: opens or closes the drawer. It never refreshes or draws.</summary>
+        public void ToggleMarket()
+        {
+            if (MarketOpen) CloseMarket(); else OpenMarket();
+        }
+
+        public void OpenMarket()
+        {
+            if (!match.HasMatch || Current != Screen.Board) return;
+            ResetInput(); // UX-16: one panel at a time (drops the selection and the detail panel)
+            questPanel.style.display = DisplayStyle.None;
+            marketBox.style.display = DisplayStyle.Flex;
+            marketBtn.AddToClassList("open");
+        }
+
+        public void CloseMarket()
+        {
+            marketBox.style.display = DisplayStyle.None;
+            marketBtn.RemoveFromClassList("open");
+        }
+
+        /// <summary>A press outside the open drawer (and outside the Market button) closes it and is consumed, so the
+        /// element under the finger (board, hand, End Turn ...) is not triggered. InputForUI repeats the down when a touch
+        /// moves; those repeats and the up are consumed too (swallowed set).</summary>
+        void OnMarketOutsideDown(PointerDownEvent e)
+        {
+            if (swallowed.Contains(e.pointerId)) { e.StopImmediatePropagation(); return; }
+            if (PhysicalPresses() <= 1) swallowed.Clear(); // a fresh single press: forget presses whose up was lost
+            if (!MarketOpen) return;
+            var t = e.target as VisualElement;
+            for (var x = t; x != null; x = x.parent)
+                if (x == marketBox || x == marketBtn) return;
+            CloseMarket();
+            swallowed.Add(e.pointerId);
+            e.StopImmediatePropagation();
+        }
+
+        /// <summary>The face-down blind-draw card (D-06).</summary>
+        static VisualElement MakeBlindCard()
+        {
+            var el = new VisualElement { pickingMode = PickingMode.Ignore, name = "blind-card" };
+            el.AddToClassList("card"); el.AddToClassList("back");
+            var art = new VisualElement { pickingMode = PickingMode.Ignore };
+            art.AddToClassList("card-icon");
+            art.Add(new Icon("deck"));
+            var name = new Label(Strings.Blind) { pickingMode = PickingMode.Ignore };
+            name.AddToClassList("card-name");
+            var sum = new VisualElement { pickingMode = PickingMode.Ignore };
+            sum.AddToClassList("card-sum");
+            sum.Add(new Label(Strings.BlindSub) { pickingMode = PickingMode.Ignore });
+            el.Add(art); el.Add(name); el.Add(sum);
+            return el;
+        }
+
+        /// <summary>A Market slot shows the card as a vertical card (same face as the hand), or an empty slot.</summary>
+        static void SetMarketSlot(Button b, CardInstance card, int slot)
+        {
+            b.text = "";
+            int id = card == null ? -1 : card.Id;
+            if (b.userData is int shown && shown == id && b.childCount > 0) return;
+            b.userData = id;
+            b.Clear();
+            b.EnableInClassList("empty", card == null);
+            if (card != null) { var face = MakeCard(card, ""); face.pickingMode = PickingMode.Ignore; foreach (var c in face.Children()) c.pickingMode = PickingMode.Ignore; b.Add(face); return; }
+            var el = new VisualElement { pickingMode = PickingMode.Ignore };
+            el.AddToClassList("card");
+            var n = new Label(Strings.SlotName(slot)) { pickingMode = PickingMode.Ignore };
+            n.AddToClassList("card-name");
+            var e = new Label(Strings.Empty) { pickingMode = PickingMode.Ignore };
+            e.AddToClassList("card-name");
+            el.Add(n); el.Add(e);
+            b.Add(el);
         }
 
         /// <summary>D-05: the three slots flip (USS transition) when the Market is refreshed.</summary>
@@ -1768,7 +1830,7 @@ namespace HexPortal.Game
         void OpenInfo(string title, string sub, Mesh mesh, Color modelColor, string icon, Color iconColor, string[] stats,
             string buff, int buffTurns, string debuff, int debuffTurns, bool watch, bool showFx, int cost, string body)
         {
-            questPanel.style.display = DisplayStyle.None; // UX-16: one panel at a time
+            questPanel.style.display = DisplayStyle.None; CloseMarket(); // UX-16: one panel at a time
             tutorial?.Yield(true);
             infoTitle.text = title;
             infoSub.text = sub;

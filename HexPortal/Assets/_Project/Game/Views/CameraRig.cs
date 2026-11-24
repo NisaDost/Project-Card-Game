@@ -214,6 +214,28 @@ namespace HexPortal.Game
         {
             var rot = Quaternion.Euler(Pitch, yaw, 0f);
             cam.transform.SetPositionAndRotation(target - rot * Vector3.forward * distance, rot);
+            ApplyScreenShift();
+        }
+
+        /// <summary>GUI 3.3: the board image is shifted left (off-centre projection) so the right-edge detail panel
+        /// (UX-11) does not cover the board's right edge. Fraction of the half screen width: 138 of 960 reference units,
+        /// centring the board between the left Market button and the panel. Picking (ScreenPointToRay) uses the same
+        /// matrix, so taps stay exact.</summary>
+        public const float ScreenShift = 138f / 960f;
+        float shiftAspect;
+
+        void ApplyScreenShift()
+        {
+            if (cam == null) return;
+            shiftAspect = cam.aspect;
+            var p = Matrix4x4.Perspective(cam.fieldOfView, cam.aspect, cam.nearClipPlane, cam.farClipPlane);
+            p.m02 = ScreenShift; // ndc.x = m00 * x / -z - m02: a positive m02 moves the image left
+            cam.projectionMatrix = p;
+        }
+
+        void LateUpdate()
+        {
+            if (cam != null && !Mathf.Approximately(shiftAspect, cam.aspect)) ApplyScreenShift(); // resize / rotation
         }
 
         bool PlanePoint(Vector2 screen, out Vector3 p)

@@ -82,7 +82,13 @@ namespace HexPortal.Game
         public const string Quests = "Görevler";
         public const string Close = "Kapat";
         public const string Quit = "Çıkış";
-        public const string MarketTitle = "Pazar · Kör çek";
+        public const string MarketTitle = "Pazar";
+        public const string MarketButton = "Pazar";
+        public const string MarketSub = "Bir kart seç ya da kör çek";
+        public const string BlindSub = "Rastgele kart";
+        public const string HandTraps = "Tuzak";
+        public const string HandChars = "Karakter";
+        public const string HandBuffs = "Buff / Debuff";
         public const string Tower = "Kule";
         public const string Hand = "El";
         public const string Completed = "Tamamlandı";

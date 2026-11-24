@@ -246,7 +246,9 @@ namespace HexPortal.Game.Tests
             yield return FastForwardOrIgnore(v => v.Round >= 2 && v.Hand.Count < Catalog.HandLimit, "draw", true, true, 7, 8, 9);
             int hand = M.View.Hand.Count;
             bool market = M.Legal.OfType<DrawCommand>().Any(d => d.Slot == 1);
+            yield return OpenMarketByTap();
             yield return drv.TapElement(market ? Q("market-1") : Q("blind-btn"));
+            Assert.That(Ui.MarketOpen, Is.False, "the drawer closes after the draw");
             Assert.That(M.View.DrawPending, Is.False, "drawn by tap");
             Assert.That(M.View.Hand.Count, Is.EqualTo(hand + 1));
             Assert.That(Ui.Mode, Is.EqualTo(GameUi.InputMode.Idle));
@@ -427,6 +429,7 @@ namespace HexPortal.Game.Tests
             yield return Settle();
             if (!M.IsOver && M.View.DrawPending)
             {
+                yield return OpenMarketByTap();
                 yield return drv.TapElement(Q("blind-btn"));
                 Assert.That(M.View.DrawPending, Is.False, "input works on the next own turn");
             }
@@ -444,14 +447,16 @@ namespace HexPortal.Game.Tests
             Assert.That(M.View.DrawPending, Is.True);
             Assert.That(Ui.DrawCallVisible, Is.True, "draw call on");
             Assert.That(Q("draw-call").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex), "the call label is shown");
-            Assert.That(HasClass("market-box", "call"), Is.True, "Market and blind draw highlighted");
+            Assert.That(HasClass("market-btn", "call"), Is.True, "Market button highlighted");
+            Assert.That(Ui.MarketOpen, Is.False, "the call does not open the drawer by itself");
+            yield return OpenMarketByTap();
             Assert.That(Ui.IsOn(Q("blind-btn")), Is.True);
             yield return drv.TapElement(Q("blind-btn"));
             yield return null;
             Assert.That(M.View.DrawPending, Is.False, "drawn by tap");
             Assert.That(Ui.DrawCallVisible, Is.False, "draw call cleared");
             Assert.That(Q("draw-call").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
-            Assert.That(HasClass("market-box", "call"), Is.False, "glow cleared");
+            Assert.That(HasClass("market-btn", "call"), Is.False, "glow cleared");
         }
 
         /// <summary>T-11 removed (v4.0): on the opponent's turn the Market and blind draw are off and a tap changes nothing.</summary>
@@ -464,6 +469,7 @@ namespace HexPortal.Game.Tests
             M.Paused = true; // freeze the AI loop so the check runs on the opponent's turn (pause panel not opened)
             yield return null;
             int hand = M.View.Hand.Count;
+            yield return OpenMarketByTap(); // the drawer opens on the opponent's turn too (public Market, V-09), its draws are off
             foreach (var n in new[] { "market-0", "market-1", "market-2", "blind-btn" })
             {
                 Assert.That(Ui.IsOn(Q(n)), Is.False, n + " is off on the opponent's turn");
@@ -570,7 +576,7 @@ namespace HexPortal.Game.Tests
             Assert.That(hud.worldBound.xMin, Is.EqualTo(safe.xMin).Within(1f), "HUD inset left");
             Assert.That(hud.worldBound.yMax, Is.EqualTo(safe.yMax).Within(1f), "HUD inset bottom");
             var names = new[] { "own-tower", "round", "turn-banner", "opp-info", "pause-btn", "quest-btn", "mana-text", "energy-text",
-                "market-0", "market-1", "market-2", "blind-btn", "end-btn", "hand" };
+                "market-btn", "end-btn", "hand" };
             foreach (var n in names)
             {
                 var b = Q(n).worldBound;
@@ -578,15 +584,16 @@ namespace HexPortal.Game.Tests
                 Assert.That(b.xMin >= safe.xMin - 1f && b.xMax <= safe.xMax + 1f && b.yMin >= safe.yMin - 1f && b.yMax <= safe.yMax + 1f,
                     Is.True, n + " " + b + " inside the safe area " + safe);
             }
-            foreach (var n in new[] { "pause-btn", "quest-btn", "opp-info", "market-0", "market-1", "market-2", "blind-btn", "end-btn" })
+            foreach (var n in new[] { "pause-btn", "quest-btn", "opp-info", "market-btn", "end-btn" })
             {
                 var b = Q(n).worldBound;
                 Assert.That(Mathf.Min(b.width, b.height), Is.GreaterThanOrEqualTo(143.5f), n + " touch target >= 48 dp");
             }
-            // UX-01 thumb zones: draw and End Turn in the bottom-right, quests in the bottom-left.
-            foreach (var n in new[] { "end-btn", "blind-btn", "market-0" })
+            // UX-01 thumb zones (GUI 3.3): End Turn bottom-right; the Market button and quests on the left.
+            foreach (var n in new[] { "end-btn" })
                 Assert.That(Q(n).worldBound.center.x > size.x * 0.66f && Q(n).worldBound.center.y > size.y * 0.4f, Is.True, n + " in the right thumb zone");
             Assert.That(Q("quest-btn").worldBound.center.x < size.x * 0.34f && Q("quest-btn").worldBound.center.y > size.y * 0.4f, Is.True, "quests in the left thumb zone");
+            Assert.That(Q("market-btn").worldBound.center.x < size.x * 0.34f && Q("market-btn").worldBound.center.y > size.y * 0.3f, Is.True, "Market button on the left");
             // A safe-area change (e.g. rotating to the other landscape side) re-applies the inset.
             GameUi.SafeAreaOverride = new Rect(0f, 0f, sw, sh);
             yield return null;
@@ -594,6 +601,120 @@ namespace HexPortal.Game.Tests
             Assert.That(hud.worldBound.xMin, Is.EqualTo(0f).Within(1f), "inset removed with a full safe area");
             // Buttons still work after the change.
             Assert.That(Ui.IsOn(Q("end-btn")), Is.True);
+        }
+
+        // ---------- GUI 3.3: Market drawer (left), selection legend ----------
+
+        /// <summary>Opens the Market drawer with a finger on the Market button.</summary>
+        IEnumerator OpenMarketByTap()
+        {
+            if (!Ui.MarketOpen) yield return drv.TapElement(Q("market-btn"));
+            Assert.That(Ui.MarketOpen, Is.True, "Market button opened the drawer " + drv.Log);
+            yield return null;
+        }
+
+        static bool Overlaps(Rect a, Rect b) => a.xMin < b.xMax - 0.5f && b.xMin < a.xMax - 0.5f && a.yMin < b.yMax - 0.5f && b.yMin < a.yMax - 0.5f;
+
+        /// <summary>The Market button only opens and closes the drawer: no refresh, no draw, no Mana spent.</summary>
+        [UnityTest]
+        public IEnumerator Gui33_MarketButtonOpensAndClosesDrawer()
+        {
+            yield return FastForwardOrIgnore(v => v.Round >= 2 && v.Hand.Count < Catalog.HandLimit, "pending draw", true, true, 7, 8, 9);
+            var v0 = M.View;
+            var ids = v0.Market.Select(c => c == null ? -1 : c.Id).ToList();
+            int mana = v0.Mana, refreshes = v0.MarketRefreshesThisTurn, hand = v0.Hand.Count, anims = Ui.MarketRefreshAnimations;
+            Assert.That(Ui.MarketOpen, Is.False);
+            yield return drv.TapElement(Q("market-btn"));
+            Assert.That(Ui.MarketOpen, Is.True, "first tap opens " + drv.Log);
+            yield return null;
+            var box = Q("market-box").worldBound;
+            foreach (var n in new[] { "market-0", "market-1", "market-2", "blind-btn", "refresh-btn" })
+            {
+                var b = Q(n).worldBound;
+                Assert.That(b.xMin >= box.xMin - 0.5f && b.xMax <= box.xMax + 0.5f && b.yMin >= box.yMin - 0.5f && b.yMax <= box.yMax + 0.5f, Is.True, n + " inside the drawer");
+                Assert.That(Mathf.Min(b.width, b.height), Is.GreaterThanOrEqualTo(143.5f), n + " touch target >= 48 dp");
+            }
+            Assert.That(Overlaps(box, Q("info-panel").worldBound) && Ui.InfoOpen, Is.False, "drawer clear of the detail panel");
+            yield return drv.TapElement(Q("market-btn"));
+            Assert.That(Ui.MarketOpen, Is.False, "second tap closes " + drv.Log);
+            var v = M.View;
+            Assert.That(v.Market.Select(c => c == null ? -1 : c.Id).ToList(), Is.EqualTo(ids), "no refresh");
+            Assert.That(v.Mana, Is.EqualTo(mana), "no Mana spent");
+            Assert.That(v.MarketRefreshesThisTurn, Is.EqualTo(refreshes));
+            Assert.That(Ui.MarketRefreshAnimations, Is.EqualTo(anims));
+            Assert.That(v.Hand.Count, Is.EqualTo(hand), "no draw");
+            Assert.That(v.DrawPending, Is.True);
+        }
+
+        /// <summary>A tap outside the open drawer closes it and does not reach the element under the finger
+        /// (End Turn, an own unit on the board, a hand card); the next tap works normally.</summary>
+        [UnityTest]
+        public IEnumerator Gui33_OutsideTapClosesDrawerAndIsConsumed()
+        {
+            yield return FastForwardOrIgnore(v => M.Legal.OfType<EndTurnCommand>().Any() && M.Legal.OfType<MoveCommand>().Any(c => Tappable(OwnUnit(c.UnitId).Pos))
+                                                  && v.Hand.Count > 0, "own turn with a movable unit", false, 11, 12, 13);
+            int turn = M.View.TurnIndex;
+            var unitCell = OwnUnit(M.Legal.OfType<MoveCommand>().First(c => Tappable(OwnUnit(c.UnitId).Pos)).UnitId).Pos;
+            yield return OpenMarketByTap();
+            Assert.That(Overlaps(Q("market-box").worldBound, Q("end-btn").worldBound), Is.False);
+            yield return drv.TapElement(Q("end-btn"));
+            Assert.That(Ui.MarketOpen, Is.False, "outside tap closed the drawer " + drv.Log);
+            Assert.That(M.View.TurnIndex, Is.EqualTo(turn), "End Turn under the finger was not triggered");
+            Assert.That(M.View.ActivePlayer, Is.EqualTo(M.View.Viewer));
+
+            yield return OpenMarketByTap();
+            Assert.That(Overlaps(Q("market-box").worldBound, new Rect(PanelPoint(unitCell) - Vector2.one * 20f, Vector2.one * 40f)), Is.False, "unit not under the drawer");
+            yield return drv.TapCell(unitCell);
+            Assert.That(Ui.MarketOpen, Is.False, "board tap closed the drawer");
+            Assert.That(Ui.SelectedUnit, Is.EqualTo(-1), "the unit under the finger was not selected");
+            Assert.That(Ui.Mode, Is.EqualTo(GameUi.InputMode.Idle));
+
+            yield return OpenMarketByTap();
+            var card = Ui.CardElement(M.View.Hand.First().Id);
+            yield return drv.TapElement(card);
+            Assert.That(Ui.MarketOpen, Is.False, "hand tap closed the drawer");
+            Assert.That(Ui.SelectedCard, Is.EqualTo(-1), "the card under the finger was not selected");
+            yield return Settle();
+
+            yield return drv.TapCell(unitCell);
+            Assert.That(Ui.Mode, Is.EqualTo(GameUi.InputMode.UnitSelected), "the next tap reaches the board " + drv.Log);
+        }
+
+        static Vector2 PanelPoint(Hex cell)
+        {
+            var s = PointerDriver.CellScreen(cell);
+            var size = Ui.Root.layout.size;
+            return new Vector2(s.x / Screen.width * size.x, (1f - s.y / Screen.height) * size.y);
+        }
+
+        /// <summary>(a) The selection legend is one line, fully shown, and never overlaps a panel or HUD element.</summary>
+        [UnityTest]
+        public IEnumerator Gui33_LegendOneLineClearOfPanels()
+        {
+            yield return FastForwardOrIgnore(v => M.Legal.OfType<MoveCommand>().Any(c => Tappable(OwnUnit(c.UnitId).Pos)), "move", false, 11, 12);
+            var id = M.Legal.OfType<MoveCommand>().First(c => Tappable(OwnUnit(c.UnitId).Pos)).UnitId;
+            yield return drv.TapCell(OwnUnit(id).Pos);
+            Assert.That(Ui.Mode, Is.EqualTo(GameUi.InputMode.UnitSelected), "selected " + drv.Log);
+            yield return Settle();
+            var prompt = Ui.Root.Q<Label>("prompt");
+            Assert.That(prompt.text, Is.EqualTo(Strings.UnitLegend));
+            Assert.That(prompt.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(Ui.InfoOpen, Is.True, "detail panel open next to it");
+            float font = prompt.resolvedStyle.fontSize;
+            float inner = prompt.contentRect.height;
+            Assert.That(inner, Is.LessThan(font * 1.9f), "one line (content height " + inner + ", font " + font + ")");
+            var need = prompt.MeasureTextSize(prompt.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
+            Assert.That(need.x, Is.LessThanOrEqualTo(prompt.contentRect.width + 0.5f), "the whole legend fits (no ellipsis)");
+            var pb = prompt.worldBound;
+            foreach (var n in new[] { "info-panel", "hand", "me-plate", "opp-info", "turn-bar", "unit-actions", "end-btn", "market-btn", "draw-call", "event-log" })
+            {
+                var el = Q(n);
+                if (el.resolvedStyle.display == DisplayStyle.None || el.worldBound.width < 1f) continue;
+                Assert.That(Overlaps(pb, el.worldBound), Is.False, "legend " + pb + " overlaps " + n + " " + el.worldBound);
+            }
+            yield return OpenMarketByTap(); // the drawer drops the selection; with the draw prompt it still stays clear
+            if (prompt.resolvedStyle.display == DisplayStyle.Flex)
+                Assert.That(Overlaps(prompt.worldBound, Q("market-box").worldBound), Is.False, "legend clear of the drawer");
         }
 
         // ---------- UX-16 markers ----------
@@ -621,6 +742,7 @@ namespace HexPortal.Game.Tests
             var v0 = M.View;
             int mana = v0.Mana, refreshes = v0.MarketRefreshesThisTurn, anims = Ui.MarketRefreshAnimations;
             var before = v0.Market.Select(c => c == null ? -1 : c.Id).ToList();
+            yield return OpenMarketByTap();
             Assert.That(Ui.IsOn(Q("refresh-btn")), Is.True, "refresh button is on");
             yield return drv.TapElement(Q("refresh-btn"));
             var v = M.View;
@@ -628,6 +750,7 @@ namespace HexPortal.Game.Tests
             Assert.That(v.MarketRefreshesThisTurn, Is.EqualTo(refreshes + 1));
             Assert.That(v.Market.Select(c => c == null ? -1 : c.Id).ToList(), Is.Not.EqualTo(before), "slots changed");
             Assert.That(Ui.MarketRefreshAnimations, Is.GreaterThan(anims), "slot animation played");
+            Assert.That(Ui.MarketOpen, Is.True, "refresh keeps the drawer open");
             Assert.That(Ui.Mode, Is.EqualTo(GameUi.InputMode.Idle));
         }
 
