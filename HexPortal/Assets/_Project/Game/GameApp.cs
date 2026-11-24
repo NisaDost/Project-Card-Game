@@ -66,11 +66,19 @@ namespace HexPortal.Game
         void SetupErrorCounter(VisualElement root)
         {
             errorLabel = root.Q<Label>("err-counter");
-            if (errorLabel == null || !Debug.isDebugBuild) return; // Release builds: no overlay, no log hook
+            if (errorLabel == null) return;
+            // GUI 3.2: players never see the overlay. It shows only while the Settings toggle is on (default on in the Editor only).
             UpdateErrorLabel();
-            errorLabel.style.display = DisplayStyle.Flex;
+            SyncErrorLabel();
             Application.logMessageReceived += OnLog;
             Match.Changed += OnMatchChanged;
+        }
+
+        bool shownDevInfo;
+        void SyncErrorLabel()
+        {
+            shownDevInfo = GameUi.DevInfoOn;
+            errorLabel.style.display = shownDevInfo ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         int shownTemplate = -2;
@@ -105,6 +113,7 @@ namespace HexPortal.Game
         {
             Match.Tick(Time.deltaTime);
             Ui.Tick();
+            if (errorLabel != null && GameUi.DevInfoOn != shownDevInfo) SyncErrorLabel();
         }
 
         /// <summary>Runs the AI's turn one command at a time, so the UI stays responsive (AI-05).</summary>

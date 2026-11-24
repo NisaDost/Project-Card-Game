@@ -159,6 +159,11 @@ namespace HexPortal.Game
         public const string InfoEnemyUnit = "Rakip birim";
         public const string InfoOwnTower = "Kulen";
         public const string InfoEnemyTower = "Rakip kule";
+        public const string InfoNoEffect = "Etki yok";
+        public const string InfoCharacterCard = "Karakter kartı";
+        public const string InfoSupportCard = "Destek kartı";
+        public const string SettingDevInfoOn = "Geliştirici bilgisi: Açık";
+        public const string SettingDevInfoOff = "Geliştirici bilgisi: Kapalı";
         public static readonly string InfoActions = "Hareket, saldırı, nöbet: " + Catalog.EnergyPerAction + " Enerji\nİlerle-saldır: " + Catalog.MoveAttackEnergy + " Enerji (tek hamle)";
 
         /// <summary>UX-13 compact range chip text under the Health bar (numbers from the class data).</summary>

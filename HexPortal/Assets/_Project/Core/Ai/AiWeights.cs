@@ -38,10 +38,8 @@ namespace HexPortal.Core
         public const int PortalLead = 10;           // per step, the closest own unit (0 quests done)
         public const int PortalLeadOneQuest = 40;   // same with 1 quest done
         public const int PortalHoldOpen = 5000;     // own unit on the open Portal
-        public const int OwnBlockerOnOpenPortal = 2000; // v4.0: an own non-Bearer on the own open Portal blocks the Bearer (W-01)
         public const int EnemyOnOpenPortal = 4000;  // enemy unit on the Portal while it is open for the enemy
         public const int EnemyWaiterHealth = 150;   // per Health of that enemy unit (damaging the waiter counts)
-        public const int BlockOpenEnemyPortal = 3500; // own unit on the Portal while it is open for the enemy (W-01 block)
         public const int EnemyNearOpenPortal = 150; // per enemy unit and per step closer than 3 to the Portal open for it
 
         // ---- Tower threat ----
@@ -79,8 +77,6 @@ namespace HexPortal.Core
                                                     // score better than one freed to advance (approach is at most 40 x 12 steps)
 
         // ---- Portal contest (round 2) ----
-        public const int EnemyBlockerOnOwnPortal = 3000; // enemy non-Bearer on the own open Portal
-        public const int EnemyBlockerHealth = 40;   // per Health of that blocker
         public const int BearerLeadOpen = 300; // per step of the own Bearer while the own Portal is open
         public const int BearerRiskPercent = 25;    // the Bearer's exposure counts at this share
 

@@ -105,13 +105,15 @@
             <ui:VisualElement name="hand-chars" class="hand-group chars" picking-mode="Ignore" />
             <ui:VisualElement name="hand-buffs" class="hand-group buffs" picking-mode="Ignore" />
         </ui:VisualElement>
-        <!-- UX-11 (v3.0): info panel on the left for a tapped unit, tower or card (display only) -->
+        <!-- UX-11 (GUI 3.2): detail panel on the right for a tapped unit, tower or card (display only, fixed size) -->
         <ui:VisualElement name="info-panel" class="info-panel">
-            <ui:VisualElement class="info-head" picking-mode="Ignore">
-                <ui:Label name="info-icon" class="info-icon" picking-mode="Ignore" />
-                <ui:Label name="info-title" class="info-title" picking-mode="Ignore" />
-            </ui:VisualElement>
-            <ui:Label name="info-text" class="info-text" picking-mode="Ignore" />
+            <ui:Label name="info-title" class="info-title" />
+            <ui:Label name="info-sub" class="info-sub" />
+            <ui:VisualElement name="info-preview" class="info-preview" />
+            <ui:VisualElement name="info-stats" class="info-stats" />
+            <ui:VisualElement name="info-fx" class="info-fx" />
+            <ui:VisualElement name="info-cost" class="info-cost" />
+            <ui:Label name="info-text" class="info-text" />
         </ui:VisualElement>
         <ui:Label name="toast" class="toast" picking-mode="Ignore" />
     </ui:VisualElement>
@@ -135,7 +137,10 @@
         <ui:Button name="pause-resume" class="btn big" />
         <ui:Button name="pause-timer" class="btn big" />
         <ui:Button name="pause-vibration" class="btn big" />
-        <ui:Button name="pause-sound" class="btn big" />
+        <ui:VisualElement class="popup-row pause-row">
+            <ui:Button name="pause-sound" class="btn big" />
+            <ui:Button name="pause-devinfo" class="btn big" />
+        </ui:VisualElement>
         <ui:Button name="pause-menu" class="btn big" />
     </ui:VisualElement>
     <ui:VisualElement name="confirm-panel" class="popup">

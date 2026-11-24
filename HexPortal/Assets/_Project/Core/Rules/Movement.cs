@@ -7,8 +7,9 @@ namespace HexPortal.Core
     /// <summary>§3.2 movement: U-07, U-09, U-10, U-12, U-43. One BFS rule for all units.</summary>
     public static class Movement
     {
-        /// <summary>Sim study switch only (default off, not a GDD rule): when on, only the Portal Bearer (U-44) may end a move on the Portal.</summary>
-        public static bool StudyBearerOnlyPortal;
+        /// <summary>W-01 v4.5: only the Portal Bearer (U-44) may stand on the Portal. Any other unit may pass over it but never ends
+        /// there by any means (move, move-attack approach, push, landing, teleport, deploy).</summary>
+        public static bool MayStandOn(Unit unit, Hex h) => h != Board.Portal || unit.Class == UnitClass.PortalBearer;
 
         /// <summary>U-07, U-10, B-25: on the board, no unit, no tower, no rock, not Void. The Portal counts as empty.</summary>
         public static bool IsEmpty(GameState state, Hex h) =>
@@ -44,7 +45,7 @@ namespace HexPortal.Core
                     : h => visible.Contains(h) && state.Map.IsPassable(h) && state.TowerAt(h) == null
                            && (state.UnitAt(h) == null || state.UnitAt(h).Class == UnitClass.Flyer);
             }
-            if (StudyBearerOnlyPortal && unit.Class != UnitClass.PortalBearer) { var stop = canStop; canStop = h => h != Board.Portal && stop(h); }
+            { var stop = canStop; canStop = h => MayStandOn(unit, h) && stop(h); } // W-01 v4.5
             return HexSearch.Reachable(unit.Pos, unit.Def.Move + unit.MoveBonus, canPass, canStop, out pathSteps);
         }
     }

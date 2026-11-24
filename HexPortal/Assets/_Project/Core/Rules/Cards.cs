@@ -143,7 +143,7 @@ namespace HexPortal.Core
         }
 
         /// <summary>C-18: up to <paramref name="cells"/> steps in one straight direction (v4.0 Flyer rules (a)/(b) inline), stopping before a unit (even one
-        /// the pusher cannot see: V-11 physical collision), a tower, Mountain, River, Void or the board edge. The Portal is fine.
+        /// the pusher cannot see: V-11 physical collision), a tower, Mountain, River, Void or the board edge. W-01 v4.5: a non-Bearer passes over the Portal but never stops there (as (b): one cell earlier, with the collision).
         /// v4.0: a push stopped by such an obstacle deals PushCollisionDamage to the pushed unit (U-20: Shield applies),
         /// also when it is blocked at once (0 cells, interim: the GDD names no exception). A push that moves the unit breaks
         /// its overwatch (U-28) and resolves the stop cell (torch, trap C-32, Lava B-16); it never triggers tower or overwatch
@@ -165,7 +165,7 @@ namespace HexPortal.Core
                     : state.Map.IsPassable(next) && state.TowerAt(next) == null && (on == null || on.Class == UnitClass.Flyer);
                 if (!open) { hit = true; break; }
                 cur = next;
-                if (state.UnitAt(cur) == null) pos = cur;
+                if (state.UnitAt(cur) == null && Movement.MayStandOn(u, cur)) pos = cur; // W-01 v4.5: like (b), a non-Bearer passes over the Portal
             }
             if (cur != pos) hit = true; // (b): the last cell would be a Flyer's: stop one cell earlier, with the collision
             u.Pos = pos; // before the event: the filter expects the unit on its stop cell (From == To for 0 cells)

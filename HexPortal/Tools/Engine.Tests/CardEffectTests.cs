@@ -492,18 +492,6 @@ namespace HexPortal.Tests
         }
 
         [Test]
-        public void C18_PushedUnitMayStopOnThePortal()
-        {
-            var b = new TestBoard().Mana(A, 1);
-            b.Unit(UnitClass.Archer, A, H(1, 1));
-            int g = b.Unit(UnitClass.Guardian, B, H(2, 0));
-            int push = b.Hand(A, "C-18");
-            var s = b.Build();
-            Engine.Apply(s, new PlayCardCommand(A, push, H(2, 0), 3)); // direction (-1, 0)
-            Assert.That(s.GetUnit(g).Pos, Is.EqualTo(Board.Portal));
-        }
-
-        [Test]
         public void U28_EnemyPushBreaksOverwatch()
         {
             var b = new TestBoard().Mana(A, 1);

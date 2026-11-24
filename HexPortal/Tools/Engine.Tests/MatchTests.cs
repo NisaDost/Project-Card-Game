@@ -14,7 +14,7 @@ namespace HexPortal.Tests
     {
         // Matches end at round 15 at the latest (W-03), so six seeds keep the command counts of the checks below.
         // v3.1/v3.2 (doubled Health, setup budget): two more matches (chosen by a scan) so that the rare Revealed still occurs.
-        static readonly ulong[] LeakSeeds = { 101, 202, 303, 404, 505, 606, 1212, 1717 };
+        static readonly ulong[] LeakSeeds = { 101, 202, 303, 404, 505, 606, 1212, 1717, 808 };
         const int MaxCommands = 700;
         const int MaxRounds = 30;
 
@@ -489,6 +489,10 @@ namespace HexPortal.Tests
             // U-44 v4.2: a pending observer Bearer appears next to its own tower; the occupancy of those cells is physical (V-11).
             bool bearerDue = turnEnd && (before.GetProgress(observer).BearerPending || (roundEnd && !before.GetProgress(observer).BearerGranted));
             bool BearerSpot(Hex h) => bearerDue && enemyTower.IsPlaced && Hex.Distance(h, enemyTower.Pos) == 1;
+            // U-44: the actor's own Bearer may appear at this turn end (quest check) and see cells near the actor's tower.
+            bool actorBearerMayAppear = turnEnd && !before.GetProgress(actor).BearerGranted;
+            bool ActorBearerSight(Hex h) => actorBearerMayAppear && actorTower.IsPlaced
+                && Hex.Distance(h, actorTower.Pos) <= 1 + Catalog.PortalBearer.Sight;
             var actorSpec = new ScrambleSpec
             {
                 Full = false,      // the actor's own blind draws and public Market refills come from the pools and the Rng
@@ -508,12 +512,13 @@ namespace HexPortal.Tests
                 KeepUnit = u => u.OnOverwatch                  // U-28
                     || Home(u.Pos)                             // C-21 candidates, P-01 return cells
                     || BearerSpot(u.Pos)                       // U-44 v4.2: physical occupancy of the observer's spawn cells
+                    || ActorBearerSight(u.Pos)                 // U-44: seen by the actor's Bearer if it appears now
                     || pushLine.Contains(u.Pos)                // V-11 push collision
                     || NearMage(u.Pos)                         // U-04 splash: a death shows as a public U-23 draw count
                     || NearTarget(u.Pos)                       // T-05 move-attack: cover decided after the arrival
                     || (turnEnd && u.Class == UnitClass.Healer) // U-05: a hidden Healer heals visible neighbours
                     || (turnEnd && u.Debuff != null && u.Debuff.Def.Id == "C-17"), // C-17: a poison death shows as a U-23 draw
-                NoEntry = h => Home(h) || BearerSpot(h) || pushLine.Contains(h) || NearMage(h) || NearTarget(h),
+                NoEntry = h => Home(h) || BearerSpot(h) || ActorBearerSight(h) || pushLine.Contains(h) || NearMage(h) || NearTarget(h),
             };
             var scrA = Scramble(before, actor, rng, actorSpec);
             Assert.That(StillLegal(scrA, c), Is.True, "legality of " + c + " depended on hidden data");

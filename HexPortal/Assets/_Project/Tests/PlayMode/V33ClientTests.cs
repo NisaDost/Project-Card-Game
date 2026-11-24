@@ -27,7 +27,7 @@ namespace HexPortal.Game.Tests
             v.Cells.Count(c => c.TerrainKnown && (c.Tile.Marker == Marker.RuneStone || c.Tile.Marker == Marker.Wellspring)
                                && c.Unit != null && !c.Unit.IsGhost && c.Unit.Owner == v.Viewer);
 
-        /// <summary>Over a whole AI match: every shown unit has a range chip; the held glow and the trap props always
+        /// <summary>Over a whole AI match: every shown unit tag has an Attack chip and no range chip; the held glow and the trap props always
         /// match the view; the opponent's traps are never drawn (only PlayerView.OwnTraps exists).</summary>
         [UnityTest]
         public IEnumerator UX13_UX14_ChipsGlowAndOwnTrapsFollowTheView()
@@ -60,7 +60,9 @@ namespace HexPortal.Game.Tests
                 {
                     sawUnit = true;
                     yield return null;
-                    Assert.That(app.Ui.Root.Query<IconLabel>(className: "chip-range").ToList().Any(l => l.Icon.Kind == "range" && l.style.display != DisplayStyle.None && !string.IsNullOrEmpty(l.text)), Is.True, "UX-13 range chip (drawn range icon + numbers)");
+                    var tags = app.Ui.Root.Q("unit-tags");
+                    Assert.That(tags.Query<IconLabel>(className: "chip-atk").ToList().Any(l => l.style.display != DisplayStyle.None && !string.IsNullOrEmpty(l.text)), Is.True, "UX-13 Attack chip on the tag");
+                    Assert.That(tags.Query<IconLabel>(className: "chip-range").ToList(), Is.Empty, "GUI 3.2: range lives in the detail panel, not on tags");
                 }
             }
             Assert.That(sawUnit, Is.True);

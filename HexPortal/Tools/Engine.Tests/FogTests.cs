@@ -112,7 +112,7 @@ namespace HexPortal.Tests
         public void V06_PortalAndItsUnitAlwaysVisibleToBoth()
         {
             var b = new TestBoard();
-            int e = b.Unit(UnitClass.Healer, B, Board.Portal);
+            int e = b.Unit(UnitClass.PortalBearer, B, Board.Portal); // v4.5: only a Bearer stands there
             var s = b.Build();
             foreach (var p in Players) Assert.That(s.GetFog(p).Get(Board.Portal), Is.EqualTo(CellVisibility.Visible));
             Assert.That(PlayerView.For(s, A).EnemyUnits.Single().Id, Is.EqualTo(e));
@@ -192,7 +192,7 @@ namespace HexPortal.Tests
         public void V08_TowerShotRevealsTheTowerUntilEndOfThatTurn()
         {
             var b = new TestBoard().Tower(B, H(0, -2));
-            int g = b.Unit(UnitClass.Healer, A, H(0, 1), health: 2); // the shot kills it: A loses its sight there
+            int g = b.Unit(UnitClass.PortalBearer, A, H(0, 1), health: 2); // the shot kills it: A loses its sight there (W-01 v4.5: a Bearer to stand on the Portal)
             var s = b.Build();
             Engine.Apply(s, new MoveCommand(A, g, H(0, 0)));
             Assert.That(s.GetUnit(g), Is.Null);

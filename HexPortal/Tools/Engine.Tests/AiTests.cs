@@ -260,14 +260,15 @@ namespace HexPortal.Tests
         }
 
         [Test]
-        public void AI02_BlocksTheOpenEnemyPortal()
+        public void AI02_W01_V45_NoLongerBlocksTheOpenEnemyPortal()
         {
             var tb = new TestBoard();
             tb.Quests(B, "Q-10", "Q-11", "Q-12").QuestStatus(B, "Q-10", QuestStatus.Completed).QuestStatus(B, "Q-11", QuestStatus.Completed);
             int guardian = tb.Unit(UnitClass.Guardian, A, D(5, 5));
             var s = tb.Build();
             Assert.That(PlayerView.For(s, A).OpponentCompletedQuests.Count, Is.EqualTo(2));
-            Assert.That(Choose(s, A, AiLevel.Normal), Is.EqualTo(new MoveCommand(A, guardian, Board.Portal)));
+            Assert.That(Engine.GetLegalCommands(s, A), Does.Not.Contain(new MoveCommand(A, guardian, Board.Portal))); // v4.5: only a Bearer stands there
+            Assert.That(Choose(s, A, AiLevel.Normal), Is.Not.EqualTo(new MoveCommand(A, guardian, Board.Portal)));
         }
 
         [Test]

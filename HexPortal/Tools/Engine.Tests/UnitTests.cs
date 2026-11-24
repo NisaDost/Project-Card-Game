@@ -169,14 +169,16 @@ namespace HexPortal.Tests
         }
 
         [Test]
-        public void U10_CanStopOnPortal()
+        public void U10_W01_OnlyTheBearerCanStopOnPortal()
         {
             var b = new TestBoard();
             int g = b.Unit(UnitClass.Guardian, A, H(1, 0));
+            int br = b.Unit(UnitClass.PortalBearer, A, H(0, 1));
             var s = b.Build();
-            Assert.That(Moves(s, g), Does.Contain(Board.Portal));
-            Engine.Apply(s, new MoveCommand(A, g, Board.Portal));
-            Assert.That(s.GetUnit(g).Pos, Is.EqualTo(Board.Portal));
+            Assert.That(Moves(s, g), Does.Not.Contain(Board.Portal)); // W-01 v4.5 overrides the old U-10 "may stop on the Portal"
+            Assert.That(Moves(s, br), Does.Contain(Board.Portal));
+            Engine.Apply(s, new MoveCommand(A, br, Board.Portal));
+            Assert.That(s.GetUnit(br).Pos, Is.EqualTo(Board.Portal));
         }
 
         [Test]

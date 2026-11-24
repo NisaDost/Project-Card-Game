@@ -44,7 +44,7 @@ namespace HexPortal.Game
         readonly VisualElement marketBox;
         readonly Label drawCall;
         readonly Label timerBank, ownTower, roundLabel, oppTower, oppHand, oppQuests, turnBanner, manaText, energyText,
-            timer, prompt, questText, confirmText, toast, notice, eventLog, infoIcon, infoTitle, infoText;
+            timer, prompt, questText, confirmText, toast, notice, eventLog, infoTitle, infoSub, infoText;
         readonly List<VisualElement> handCards = new List<VisualElement>();
         readonly HashSet<Hex> redCells = new HashSet<Hex>();
         readonly List<Hex> previewOnly = new List<Hex>();
@@ -125,8 +125,9 @@ namespace HexPortal.Game
             screenHandoff = root.Q("screen-handoff"); screenResult = root.Q("screen-result"); hud = root.Q("hud");
             questPanel = root.Q("quest-panel"); infoPanel = root.Q("info-panel"); dragCard = root.Q("drag-card"); confirmPanel = root.Q("confirm-panel");
             hand = root.Q("hand"); handTraps = root.Q("hand-traps"); handChars = root.Q("hand-chars"); handBuffs = root.Q("hand-buffs");
-            infoIcon = root.Q<Label>("info-icon"); infoTitle = root.Q<Label>("info-title"); infoText = root.Q<Label>("info-text");
-            // UX-11 panel is display-only: it overlaps the left board cells, so it must never take taps meant for them
+            infoTitle = root.Q<Label>("info-title"); infoSub = root.Q<Label>("info-sub"); infoText = root.Q<Label>("info-text");
+            BuildInfoPanel(units);
+            // UX-11 panel is display-only: it overlaps the right board cells, so it must never take taps meant for them
             // (it used to close on tap, which swallowed the first tap on a target under it). It closes on deselect.
             infoPanel.Query<VisualElement>().ForEach(x => x.pickingMode = PickingMode.Ignore); questOptions = root.Q("quest-options"); passiveOptions = root.Q("passive-options");
             oppInfo = root.Q("opp-info");
@@ -227,7 +228,15 @@ namespace HexPortal.Game
 
         readonly bool[] portalNoticed = new bool[2];
         VisualElement pausePanel;
-        Button pauseTimer, pauseVibration;
+        Button pauseTimer, pauseVibration, pauseDevInfo;
+        const string DevInfoPref = "hexportal.devinfo";
+        static int devInfo = -1;
+        /// <summary>Developer overlay (error counter + template id). Settings toggle; default on only in the Editor, so players never see it.</summary>
+        public static bool DevInfoOn
+        {
+            get { if (devInfo < 0) devInfo = PlayerPrefs.GetInt(DevInfoPref, Application.isEditor ? 1 : 0); return devInfo == 1; }
+            set { devInfo = value ? 1 : 0; PlayerPrefs.SetInt(DevInfoPref, devInfo); }
+        }
         const string VibrationPref = "hexportal.vibration";
         public bool Paused => match.Paused;
         public static bool VibrationOn => PlayerPrefs.GetInt(VibrationPref, 1) == 1;
@@ -274,6 +283,8 @@ namespace HexPortal.Game
             pauseTimer.clicked += () => { match.SetTimer(!match.TimerEnabled); SyncPauseTexts(); };
             pauseVibration = root.Q<Button>("pause-vibration");
             pauseVibration.clicked += () => { PlayerPrefs.SetInt(VibrationPref, VibrationOn ? 0 : 1); SyncPauseTexts(); };
+            pauseDevInfo = root.Q<Button>("pause-devinfo");
+            pauseDevInfo.clicked += () => { DevInfoOn = !DevInfoOn; SyncPauseTexts(); };
             var sound = root.Q<Button>("pause-sound"); sound.text = Strings.SettingSoundSoon; sound.SetEnabled(false); // audio comes later
             var menu = root.Q<Button>("pause-menu"); menu.text = Strings.BackToMenu;
             menu.clicked += () => AskConfirm(Strings.LeaveMatchConfirm, () => { ClosePause(); tutorial.Stop(); match.Close(); });
@@ -283,6 +294,7 @@ namespace HexPortal.Game
         {
             pauseTimer.text = match.TimerEnabled ? Strings.SettingTimerOn : Strings.SettingTimerOff;
             pauseVibration.text = VibrationOn ? Strings.SettingVibrationOn : Strings.SettingVibrationOff;
+            pauseDevInfo.text = DevInfoOn ? Strings.SettingDevInfoOn : Strings.SettingDevInfoOff;
         }
 
         /// <summary>UX-15: pause menu (also the Android back button). The clock and the AI wait.</summary>
@@ -1684,91 +1696,172 @@ namespace HexPortal.Game
         public bool Dragging => dragging;
         public bool DragGhostVisible => dragCard.style.display == DisplayStyle.Flex;
 
-        // ---------- UX-11 info panel (left). Only PlayerView data and class/card definitions; enemies show what is visible. ----------
+        // ---------- UX-11 detail panel (GUI 3.2, right side, fixed size). Only PlayerView data and class/card definitions;
+        // enemies show what is visible (V-05). ----------
+
+        VisualElement infoPreview, infoFx;
+        Icon infoPreviewIcon;
+        DetailPreview preview;
+        readonly VisualElement[] statCells = new VisualElement[4];
+        readonly Label[] statCaps = new Label[4];
+        readonly IconLabel[] statValues = new IconLabel[4];
+        IconLabel fxBuff, fxDebuff, fxWatch, infoCost;
+        VisualElement fxNone;
+        string infoAll = "";
 
         /// <summary>Text of the open info panel ("" when closed), for tests/CLI.</summary>
-        public string InfoText => infoPanel.style.display == DisplayStyle.Flex ? infoTitle.text + "\n" + infoText.text : "";
+        public string InfoText => infoPanel.style.display == DisplayStyle.Flex ? infoAll : "";
+        /// <summary>Test hooks: the panel element, its preview area and the 3D preview.</summary>
+        public VisualElement InfoPanelElement => infoPanel;
+        public VisualElement InfoPreviewElement => infoPreview;
+        public DetailPreview DetailModel => preview;
+
+        void BuildInfoPanel(UnitsView units)
+        {
+            infoPreview = infoPanel.Q("info-preview");
+            infoFx = infoPanel.Q("info-fx");
+            infoPreviewIcon = new Icon("cards");
+            infoPreview.Add(infoPreviewIcon);
+            preview = DetailPreview.Create(units.transform.parent, infoPreview);
+            var stats = infoPanel.Q("info-stats");
+            string[] cls = { "hp", "atk", "mv", "rng" };
+            string[] icons = { "heart", "sword", "boot", "range" };
+            string[] caps = { Strings.InfoHealth, Strings.InfoAttack, Strings.InfoMove, Strings.InfoRange };
+            for (int i = 0; i < 4; i++)
+            {
+                var cell = new VisualElement();
+                cell.AddToClassList("info-stat"); cell.AddToClassList(cls[i]);
+                statValues[i] = new IconLabel(icons[i]);
+                statCaps[i] = new Label(caps[i]);
+                statCaps[i].AddToClassList("stat-caption");
+                cell.Add(statValues[i]); cell.Add(statCaps[i]);
+                stats.Add(cell);
+                statCells[i] = cell;
+            }
+            fxBuff = Fx("buff", "star"); fxDebuff = Fx("debuff", "star"); fxWatch = Fx("watch", "eye");
+            fxWatch.text = Strings.InfoOverwatch;
+            fxNone = new VisualElement();
+            fxNone.AddToClassList("fx"); fxNone.AddToClassList("none");
+            fxNone.Add(new Label(Strings.InfoNoEffect));
+            infoFx.Add(fxNone);
+            infoCost = new IconLabel("mana");
+            infoPanel.Q("info-cost").Add(infoCost);
+        }
+
+        IconLabel Fx(string cls, string icon)
+        {
+            var l = new IconLabel(icon);
+            l.AddToClassList("fx"); l.AddToClassList(cls);
+            infoFx.Add(l);
+            return l;
+        }
 
         void HideInfo()
         {
             infoPanel.style.display = DisplayStyle.None;
+            preview.Hide();
             tutorial?.Yield(false);
         }
 
-        void OpenInfo(string icon, Color iconColor, string title, string body)
+        /// <summary>Fills the fixed panel. stats null = no stat row (support cards); mesh null = drawn icon instead of a model;
+        /// cost &lt; 0 = no cost row.</summary>
+        void OpenInfo(string title, string sub, Mesh mesh, Color modelColor, string icon, Color iconColor, string[] stats,
+            string buff, int buffTurns, string debuff, int debuffTurns, bool watch, bool showFx, int cost, string body)
         {
             questPanel.style.display = DisplayStyle.None; // UX-16: one panel at a time
             tutorial?.Yield(true);
-            infoIcon.text = "";
-            var ic = infoIcon.Q<Icon>();
-            if (ic == null) { ic = new Icon(icon); infoIcon.Add(ic); }
-            ic.Kind = icon;
-            ic.Tint = iconColor;
             infoTitle.text = title;
+            infoSub.text = sub;
+            var all = new System.Text.StringBuilder();
+            all.Append(title).Append('\n').Append(sub).Append('\n');
+            if (mesh != null) { preview.Show(mesh, modelColor); infoPreviewIcon.style.display = DisplayStyle.None; }
+            else
+            {
+                preview.Hide();
+                infoPreviewIcon.Kind = icon; infoPreviewIcon.Tint = iconColor;
+                infoPreviewIcon.style.display = DisplayStyle.Flex;
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                bool on = stats != null;
+                statCells[i].style.visibility = on ? UnityEngine.UIElements.Visibility.Visible : UnityEngine.UIElements.Visibility.Hidden; // keeps the fixed layout
+                if (!on) continue;
+                statValues[i].text = stats[i];
+                all.Append(statCaps[i].text).Append(' ').Append(stats[i]).Append("   ");
+            }
+            all.Append('\n');
+            SetFx(fxBuff, buff, buffTurns, "Buff", all);
+            SetFx(fxDebuff, debuff, debuffTurns, "Debuff", all);
+            fxWatch.style.display = watch ? DisplayStyle.Flex : DisplayStyle.None;
+            if (watch) all.Append(Strings.InfoOverwatch).Append('\n');
+            fxNone.style.display = showFx && buff == null && debuff == null && !watch ? DisplayStyle.Flex : DisplayStyle.None;
+            infoCost.style.display = cost >= 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            if (cost >= 0)
+            {
+                infoCost.text = Strings.InfoCost + " " + cost;
+                all.Append(Strings.InfoCost).Append(' ').Append(cost).Append(' ').Append(Strings.Mana).Append('\n');
+            }
             infoText.text = body;
+            all.Append(body);
+            infoAll = all.ToString();
             infoPanel.style.display = DisplayStyle.Flex;
         }
+
+        static void SetFx(IconLabel l, string id, int turns, string kind, System.Text.StringBuilder all)
+        {
+            l.style.display = id == null ? DisplayStyle.None : DisplayStyle.Flex;
+            if (id == null) return;
+            l.Icon.Kind = ArtCatalog.EffectIcon(id);
+            l.text = ArtCatalog.Name(id) + " · " + (turns > 0 ? turns + Strings.InfoTurnsLeft : Strings.InfoLasting);
+            all.Append(kind).Append(": ").Append(l.text).Append('\n');
+        }
+
+        static string RangeShort(RangeKind k, int min, int max) => Strings.RangeChip(k, min, max);
 
         void ShowUnitInfo(UnitView u, PlayerView v)
         {
             var d = Unit.DefOf(u.Class);
             bool own = u.Owner == v.Viewer;
+            string sub = (own ? Strings.InfoMyUnit : Strings.InfoEnemyUnit) + " · " + ArtCatalog.BiomeName(u.Biome)
+                         + (u.IsGhost ? " · " + Strings.InfoGhost : "");
+            string move = d.Move.ToString();
+            if (own && u.MoveBonus > 0) move += "+" + u.MoveBonus;
+            var stats = new[] { u.Health + "/" + d.Health, u.EffectiveAttack.ToString(), move, RangeShort(d.Range, d.MinRange, d.MaxRange) };
             var s = new System.Text.StringBuilder();
-            s.Append(own ? Strings.InfoMyUnit : Strings.InfoEnemyUnit).Append(" · ").Append(ArtCatalog.BiomeName(u.Biome));
-            if (u.IsGhost) s.Append('\n').Append(Strings.InfoGhost);
-            s.Append('\n').Append(Strings.InfoHealth).Append(' ').Append(u.Health).Append('/').Append(d.Health)
-                .Append("   ").Append(Strings.InfoAttack).Append(' ').Append(u.EffectiveAttack);
+            s.Append(Strings.InfoRange).Append(": ").Append(Strings.RangeText(d.Range, d.MinRange, d.MaxRange))
+                .Append(" · ").Append(Strings.InfoSight).Append(' ').Append(d.Sight);
             AppendTowerAttack(s, u.Class);
             if (u.ChargeBonus > 0) s.Append(ArtCatalog.ChargeNote);
-            s.Append('\n').Append(Strings.InfoMove).Append(' ').Append(d.Move);
-            if (own && u.MoveBonus > 0) s.Append(" (+").Append(u.MoveBonus).Append(')');
-            s.Append("   ").Append(Strings.InfoSight).Append(' ').Append(d.Sight);
-            s.Append('\n').Append(Strings.InfoRange).Append(": ").Append(Strings.RangeText(d.Range, d.MinRange, d.MaxRange));
-            if (!u.IsGhost) // V-05: ghosts carry no effects
-            {
-                AppendEffect(s, "Buff", u.BuffId, u.BuffTurnsLeft);
-                AppendEffect(s, "Debuff", u.DebuffId, u.DebuffTurnsLeft);
-                if (u.OnOverwatch) s.Append('\n').Append(Strings.InfoOverwatch);
-            }
             if (own && u.ActedThisTurn) s.Append('\n').Append(Strings.InfoActed);
             if (own) s.Append('\n').Append(Strings.InfoActions);
-            s.Append('\n').Append(Strings.InfoCost).Append(' ').Append(d.Cost).Append(' ').Append(Strings.Mana);
             s.Append('\n').Append(ArtCatalog.Ability(u.Class));
-            OpenInfo(ArtCatalog.UnitIcon(u.Class), Gfx.BiomeColor(u.Biome), ArtCatalog.UnitName(u.Class), s.ToString());
+            bool fx = !u.IsGhost; // V-05: ghosts carry no effects
+            var color = Gfx.BiomeColor(u.Biome);
+            OpenInfo(ArtCatalog.UnitName(u.Class), sub, ArtCatalog.UnitMesh(u.Class), color, ArtCatalog.UnitIcon(u.Class), color, stats,
+                fx ? u.BuffId : null, u.BuffTurnsLeft, fx ? u.DebuffId : null, u.DebuffTurnsLeft, fx && u.OnOverwatch, fx, d.Cost, s.ToString());
         }
 
         /// <summary>U-41: a class that hits towers with a different number shows it next to Attack (number from Catalog via the theme).</summary>
         static string TowerAttackText(UnitClass c) { int n = ArtCatalog.Unit(c).TowerAttack; return n > 0 ? " " + Strings.TowerAttack(n) : ""; }
         static void AppendTowerAttack(System.Text.StringBuilder s, UnitClass c) => s.Append(TowerAttackText(c));
 
-        static void AppendEffect(System.Text.StringBuilder s, string kind, string id, int turns)
-        {
-            if (id == null) return;
-            s.Append('\n').Append(kind).Append(": ").Append(ArtCatalog.Name(id)).Append(" (");
-            if (turns > 0) s.Append(turns).Append(Strings.InfoTurnsLeft); else s.Append(Strings.InfoLasting);
-            s.Append(')');
-        }
-
         void ShowCardInfo(CardInstance c)
         {
-            var s = new System.Text.StringBuilder();
-            s.Append(Strings.InfoCost).Append(' ').Append(c.Cost).Append(' ').Append(Strings.Mana);
             if (c.IsCharacter)
             {
                 var d = Unit.DefOf(c.Character.Class);
-                s.Append(" · ").Append(ArtCatalog.BiomeName(c.Character.Biome));
-                s.Append('\n').Append(Strings.InfoHealth).Append(' ').Append(d.Health).Append("   ").Append(Strings.InfoAttack).Append(' ').Append(d.Attack)
-                    .Append(TowerAttackText(c.Character.Class))
-                    .Append("\n").Append(Strings.InfoMove).Append(' ').Append(d.Move).Append("   ").Append(Strings.InfoSight).Append(' ').Append(d.Sight)
-                    .Append('\n').Append(Strings.InfoRange).Append(": ").Append(Strings.RangeText(d.Range, d.MinRange, d.MaxRange))
+                var stats = new[] { d.Health.ToString(), d.Attack.ToString(), d.Move.ToString(), RangeShort(d.Range, d.MinRange, d.MaxRange) };
+                var s = new System.Text.StringBuilder();
+                s.Append(Strings.InfoRange).Append(": ").Append(Strings.RangeText(d.Range, d.MinRange, d.MaxRange))
+                    .Append(" · ").Append(Strings.InfoSight).Append(' ').Append(d.Sight).Append(TowerAttackText(c.Character.Class))
                     .Append('\n').Append(ArtCatalog.Ability(c.Character.Class));
-                OpenInfo(CardIcon(c), Gfx.BiomeColor(c.Character.Biome), CardName(c), s.ToString());
+                var color = Gfx.BiomeColor(c.Character.Biome);
+                OpenInfo(CardName(c), Strings.InfoCharacterCard + " · " + ArtCatalog.BiomeName(c.Character.Biome),
+                    ArtCatalog.UnitMesh(c.Character.Class), color, CardIcon(c), color, stats, null, 0, null, 0, false, false, c.Cost, s.ToString());
             }
             else
-            {
-                s.Append('\n').Append(ArtCatalog.Text(c.Support.Id));
-                OpenInfo(CardIcon(c), FrameColor(c), CardName(c), s.ToString());
-            }
+                OpenInfo(CardName(c), Strings.InfoSupportCard, null, Color.white, CardIcon(c), FrameColor(c), null,
+                    null, 0, null, 0, false, false, c.Cost, ArtCatalog.Text(c.Support.Id));
         }
 
         /// <summary>A tap on a non-own cell: enemy unit or ghost, or a tower, as the view holds it.</summary>
@@ -1782,14 +1875,12 @@ namespace HexPortal.Game
             if (!c.HasTower) return;
             bool own = c.TowerOwner == v.Viewer;
             var t = Catalog.Tower;
-            var s = new System.Text.StringBuilder();
-            if (c.TowerIsGhost) s.Append(Strings.InfoGhost).Append('\n');
-            s.Append(Strings.InfoHealth).Append(' ').Append(c.TowerHealth).Append('/').Append(t.Health)
-                .Append("   ").Append(Strings.InfoAttack).Append(' ').Append(t.Attack)
-                .Append('\n').Append(Strings.InfoRange).Append(": ").Append(Strings.RangeText(RangeKind.Distance, t.MinRange, t.MaxRange))
-                .Append("   ").Append(Strings.InfoSight).Append(' ').Append(t.Sight)
-                .Append('\n').Append(ArtCatalog.Tower.Ability);
-            OpenInfo(ArtCatalog.Tower.Icon, Gfx.OwnerColor(c.TowerOwner), own ? Strings.InfoOwnTower : Strings.InfoEnemyTower, s.ToString());
+            var stats = new[] { c.TowerHealth + "/" + t.Health, t.Attack.ToString(), "0", RangeShort(RangeKind.Distance, t.MinRange, t.MaxRange) };
+            string body = Strings.InfoRange + ": " + Strings.RangeText(RangeKind.Distance, t.MinRange, t.MaxRange)
+                          + " · " + Strings.InfoSight + " " + t.Sight + "\n" + ArtCatalog.Tower.Ability;
+            var color = Color.Lerp(Gfx.OwnerColor(c.TowerOwner), Color.white, 0.35f);
+            OpenInfo(own ? Strings.InfoOwnTower : Strings.InfoEnemyTower, c.TowerIsGhost ? Strings.InfoGhost : "", ArtCatalog.TowerMesh, color,
+                ArtCatalog.Tower.Icon, Gfx.OwnerColor(c.TowerOwner), stats, null, 0, null, 0, false, false, -1, body);
         }
 
         // ---------- Event feedback: notices and the compact log (filtered events only, UX-10) ----------

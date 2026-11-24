@@ -42,11 +42,10 @@ namespace HexPortal.Game
             // Overlay tag (UX "stat bars"): big Health bar + number, small Attack chip, buff/debuff/overwatch chips.
             public VisualElement Tag, HpFill;
             public Label Hp;
-            public IconLabel Atk, Range, TowerAtk, Buff, Debuff, Watching, Spot;
+            public IconLabel Atk, Spot;
+            public float TagX, TagY; // GUI 3.2: anchor (bottom centre) in panel space before overlap avoidance
             public string ShownSpot;
-            public int ShownRangeClass = -1;
-            public int ShownHp = -1, ShownMax = -1, ShownAtk = -1, ShownBuffTurns = -1, ShownDebuffTurns = -1;
-            public string ShownBuff, ShownDebuff;
+            public int ShownHp = -1, ShownMax = -1, ShownAtk = -1;
         }
 
         sealed class Floater
@@ -201,18 +200,8 @@ namespace HexPortal.Game
             SetLook(vis, body, rim, u.IsGhost);
             vis.Watch.SetActive(u.OnOverwatch && !u.IsGhost);
             var def = Unit.DefOf(u.Class);
-            if (vis.ShownRangeClass != (int)u.Class) // UX-13: compact range chip, rebuilt only when the class changes
-            {
-                vis.ShownRangeClass = (int)u.Class;
-                int towerAtk = ArtCatalog.Unit(u.Class).TowerAttack; // U-41: tower damage next to the range
-                vis.Range.text = Strings.RangeChip(def.Range, def.MinRange, def.MaxRange);
-                vis.TowerAtk.text = towerAtk > 0 ? towerAtk.ToString() : "";
-                vis.TowerAtk.style.display = towerAtk > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            }
-            vis.Range.style.display = DisplayStyle.Flex;
             SetSpot(vis, ArtCatalog.MarkerOf(spot).Icon, spot);
-            SetTag(vis, u.Health, def.Health, u.EffectiveAttack, u.IsGhost ? null : u.BuffId, u.BuffTurnsLeft,
-                u.IsGhost ? null : u.DebuffId, u.DebuffTurnsLeft, u.OnOverwatch && !u.IsGhost, rim, u.IsGhost, dim);
+            SetTag(vis, u.Health, def.Health, u.EffectiveAttack, rim, u.IsGhost, dim); // GUI 3.2: range/effects live in the panel
         }
 
         void ShowTower(CellView c)
@@ -222,17 +211,13 @@ namespace HexPortal.Game
             Place(vis, c.Cell);
             SetLook(vis, Color.Lerp(Gfx.OwnerColor(c.TowerOwner), Color.white, 0.35f), Gfx.OwnerColor(c.TowerOwner), c.TowerIsGhost);
             SetSpot(vis, "", Marker.None);
-            vis.Range.style.display = DisplayStyle.None;
-            vis.TowerAtk.style.display = DisplayStyle.None;
-            vis.ShownRangeClass = -1;
             vis.Watch.SetActive(false);
-            SetTag(vis, c.TowerHealth, Mathf.Max(c.TowerHealth, Catalog.Tower.Health), -1, null, 0, null, 0, false,
+            SetTag(vis, c.TowerHealth, Mathf.Max(c.TowerHealth, Catalog.Tower.Health), -1,
                 Gfx.OwnerColor(c.TowerOwner), c.TowerIsGhost, false);
         }
 
         /// <summary>Updates the overlay tag; strings are only rebuilt when a shown value changes.</summary>
-        static void SetTag(Visual vis, int hp, int max, int atk, string buff, int buffTurns, string debuff, int debuffTurns,
-            bool watch, Color owner, bool ghost, bool dim)
+        static void SetTag(Visual vis, int hp, int max, int atk, Color owner, bool ghost, bool dim)
         {
             if (hp != vis.ShownHp || max != vis.ShownMax)
             {
@@ -248,19 +233,6 @@ namespace HexPortal.Game
                 vis.Atk.style.display = atk < 0 ? DisplayStyle.None : DisplayStyle.Flex;
                 if (atk >= 0) vis.Atk.text = atk.ToString();
             }
-            if (buff != vis.ShownBuff || buffTurns != vis.ShownBuffTurns)
-            {
-                vis.ShownBuff = buff; vis.ShownBuffTurns = buffTurns;
-                vis.Buff.style.display = buff == null ? DisplayStyle.None : DisplayStyle.Flex;
-                if (buff != null) { vis.Buff.Icon.Kind = ArtCatalog.EffectIcon(buff); vis.Buff.text = buffTurns > 0 ? buffTurns.ToString() : ""; }
-            }
-            if (debuff != vis.ShownDebuff || debuffTurns != vis.ShownDebuffTurns)
-            {
-                vis.ShownDebuff = debuff; vis.ShownDebuffTurns = debuffTurns;
-                vis.Debuff.style.display = debuff == null ? DisplayStyle.None : DisplayStyle.Flex;
-                if (debuff != null) { vis.Debuff.Icon.Kind = ArtCatalog.EffectIcon(debuff); vis.Debuff.text = debuffTurns > 0 ? debuffTurns.ToString() : ""; }
-            }
-            vis.Watching.style.display = watch ? DisplayStyle.Flex : DisplayStyle.None;
             vis.Tag.style.borderBottomColor = owner;
             vis.Tag.EnableInClassList("ghost", ghost);
             vis.Tag.EnableInClassList("dim", dim);
@@ -319,7 +291,6 @@ namespace HexPortal.Game
         {
             vis.Tag = new VisualElement { pickingMode = PickingMode.Ignore };
             vis.Tag.AddToClassList("unit-tag");
-            // GUI 3.1: [Health bar][Health value] on one row, the chips (Attack, range, effects, overwatch, marker) below.
             var row = new VisualElement { pickingMode = PickingMode.Ignore };
             row.AddToClassList("hp-row");
             var bar = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -331,22 +302,12 @@ namespace HexPortal.Game
             bar.Add(vis.HpFill);
             row.Add(bar);
             row.Add(vis.Hp);
-            var chips = new VisualElement { pickingMode = PickingMode.Ignore };
-            chips.AddToClassList("chips");
-            vis.Atk = Chip(chips, "chip-atk", "sword");
+            // GUI 3.2: one compact row only: [Health bar][Health value][Attack chip][marker icon (UX-16)].
+            vis.Atk = Chip(row, "chip-atk", "sword");
             vis.Atk.style.display = DisplayStyle.None; // shown by SetTag once a unit has an Attack
-            vis.Range = Chip(chips, "chip-range", "range");
-            vis.TowerAtk = Chip(chips, "chip-range", ArtCatalog.Tower.Icon); // U-41 tower damage
-            vis.TowerAtk.style.display = DisplayStyle.None;
-            vis.Buff = Chip(chips, "chip-buff", "star");
-            vis.Buff.style.display = DisplayStyle.None;
-            vis.Debuff = Chip(chips, "chip-debuff", "star");
-            vis.Debuff.style.display = DisplayStyle.None;
-            vis.Watching = Chip(chips, "chip-watch", "eye");
-            vis.Spot = Chip(chips, "chip-spot", "mana");
+            vis.Spot = Chip(row, "chip-spot", "mana");
             vis.Spot.style.display = DisplayStyle.None;
             vis.Tag.Add(row);
-            vis.Tag.Add(chips);
             tagLayer.Add(vis.Tag);
         }
 
@@ -687,6 +648,7 @@ namespace HexPortal.Game
         {
             if (overlay == null || overlay.panel == null) return;
             float dt = Time.deltaTime;
+            tagCount = 0;
             for (int i = 0; i < visuals.Count; i++)
             {
                 var v = visuals[i];
@@ -699,8 +661,9 @@ namespace HexPortal.Game
                     if (gone) { v.Root.SetActive(false); continue; }
                     v.Root.transform.localPosition = v.To;
                 }
-                if (!barsHidden) PlaceLabel(v.Tag, v.Root.transform.position + new Vector3(0f, v.IsTower ? 2.1f : 1.55f, 0f));
+                if (!barsHidden && v.Tag.style.display != DisplayStyle.None) CollectTag(v);
             }
+            LayoutTags();
             for (int i = 0; i < floaters.Count; i++)
             {
                 var f = floaters[i];
@@ -741,6 +704,65 @@ namespace HexPortal.Game
             }
         }
 
+
+        // ---------- GUI 3.2: tag overlap avoidance (screen space, no allocations per frame) ----------
+
+        const float TagGap = 2f;
+        Visual[] tagOrder = new Visual[32];
+        int tagCount;
+
+        void CollectTag(Visual v)
+        {
+            var s = cam.WorldToScreenPoint(v.Root.transform.position + new Vector3(0f, v.IsTower ? 2.1f : 1.55f, 0f));
+            var p = RuntimePanelUtils.ScreenToPanel(overlay.panel, new Vector2(s.x, Screen.height - s.y));
+            v.TagX = p.x; v.TagY = p.y;
+            if (tagCount == tagOrder.Length) System.Array.Resize(ref tagOrder, tagCount * 2);
+            tagOrder[tagCount++] = v;
+        }
+
+        static float TagW(Visual v) { float w = v.Tag.resolvedStyle.width; return float.IsNaN(w) || w <= 0f ? 110f : w; }
+        static float TagH(Visual v) { float h = v.Tag.resolvedStyle.height; return float.IsNaN(h) || h <= 0f ? 28f : h; }
+
+        /// <summary>Tags are anchored at their bottom centre. Lower tags (nearer the camera) keep their place; a tag that
+        /// would overlap an already placed one is nudged up above it, repeatedly, so a dense cluster stacks cleanly.</summary>
+        void LayoutTags()
+        {
+            for (int i = 1; i < tagCount; i++) // insertion sort, bottom (largest y) first
+            {
+                var t = tagOrder[i]; int j = i - 1;
+                while (j >= 0 && tagOrder[j].TagY < t.TagY) { tagOrder[j + 1] = tagOrder[j]; j--; }
+                tagOrder[j + 1] = t;
+            }
+            for (int i = 0; i < tagCount; i++)
+            {
+                var a = tagOrder[i];
+                float w = TagW(a), h = TagH(a), y = a.TagY;
+                for (int guard = 0, j = 0; j < i && guard < 4 * tagCount; j++)
+                {
+                    var b = tagOrder[j];
+                    float bh = TagH(b);
+                    bool overlapX = Mathf.Abs(a.TagX - b.TagX) < (w + TagW(b)) * 0.5f;
+                    bool overlapY = y - h < b.TagY && y > b.TagY - bh;
+                    if (overlapX && overlapY) { y = b.TagY - bh - TagGap; j = -1; guard++; } // re-check against all placed
+                }
+                a.TagY = y;
+                a.Tag.style.left = a.TagX;
+                a.Tag.style.top = y;
+            }
+        }
+
+        /// <summary>Test hook: number of pairs of shown tags whose rectangles overlap.</summary>
+        public int OverlappingTagPairs()
+        {
+            int n = 0;
+            for (int i = 0; i < tagCount; i++)
+                for (int j = i + 1; j < tagCount; j++)
+                {
+                    var a = tagOrder[i]; var b = tagOrder[j];
+                    if (Mathf.Abs(a.TagX - b.TagX) < (TagW(a) + TagW(b)) * 0.5f && a.TagY - TagH(a) < b.TagY && a.TagY > b.TagY - TagH(b)) n++;
+                }
+            return n;
+        }
         void PlaceLabel(VisualElement label, Vector3 world)
         {
             var s = cam.WorldToScreenPoint(world);

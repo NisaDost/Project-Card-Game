@@ -13,7 +13,7 @@ namespace HexPortal.Tests
         static readonly PlayerId A = PlayerId.A, B = PlayerId.B;
         static readonly Hex TowerB = new Hex(2, -2);
         static Hex H(int q, int r) => new Hex(q, r);
-        static UnitDef Def(UnitClass c) => Catalog.Units.Single(u => u.Class == c);
+        static UnitDef Def(UnitClass c) => Unit.DefOf(c);
         static int Hp(UnitClass c) => Def(c).Health; // v3.1 full Health
 
         // ---------- U-27 tower shot ----------
@@ -179,7 +179,7 @@ namespace HexPortal.Tests
             Assert.That(ev.OfType<DamageDealt>().Single().Kind, Is.EqualTo(DamageKind.Overwatch));
             Assert.That(s.GetUnit(ow).OnOverwatch, Is.False);
 
-            ev = Engine.Apply(s, new MoveCommand(A, g3, H(0, 0))); // in line, but overwatch is spent
+            ev = Engine.Apply(s, new MoveCommand(A, g3, H(0, -1))); // in line, but overwatch is spent (W-01 v4.5: not the Portal)
             Assert.That(ev.OfType<OverwatchFired>(), Is.Empty);
             Assert.That(s.GetUnit(g3).Health, Is.EqualTo(Hp(UnitClass.Guardian)));
         }
@@ -209,11 +209,11 @@ namespace HexPortal.Tests
             int mage = b.Unit(UnitClass.Mage, B, H(0, -2));
             b.U(mage).OnOverwatch = true;
             int ally = b.Unit(UnitClass.Archer, B, H(-1, 0)); // next to the target, same side as the Mage
-            int g = b.Unit(UnitClass.Guardian, A, H(0, 1));
+            int g = b.Unit(UnitClass.PortalBearer, A, H(0, 1)); // W-01 v4.5: only a Bearer can stop on the Portal
             int near = b.Unit(UnitClass.Archer, A, H(1, 0));
             var s = b.Build();
             var ev = Engine.Apply(s, new MoveCommand(A, g, H(0, 0)));
-            Assert.That(s.GetUnit(g).Health, Is.EqualTo(Hp(UnitClass.Guardian) - Def(UnitClass.Mage).Attack));
+            Assert.That(s.GetUnit(g).Health, Is.EqualTo(Hp(UnitClass.PortalBearer) - Def(UnitClass.Mage).Attack));
             Assert.That(s.GetUnit(near).Health, Is.EqualTo(Hp(UnitClass.Archer) - Catalog.MageSplashDamage));
             Assert.That(s.GetUnit(ally).Health, Is.EqualTo(Hp(UnitClass.Archer)));
             Assert.That(ev.OfType<DamageDealt>().Select(d => d.Kind),
@@ -227,7 +227,7 @@ namespace HexPortal.Tests
             int ow = b.Unit(UnitClass.Archer, B, H(0, -2));
             b.U(ow).OnOverwatch = true;
             int g = b.Unit(UnitClass.Guardian, A, H(1, 0));
-            int a = b.Unit(UnitClass.Archer, A, H(-1, 1));
+            int a = b.Unit(UnitClass.PortalBearer, A, H(-1, 1)); // W-01 v4.5: only a Bearer can stop on the Portal
             var s = b.Build();
             var ev = Engine.Apply(s, new MoveCommand(A, a, H(0, 0))); // in line, next to its Guardian
             Assert.That(ev.OfType<OverwatchFired>(), Is.Empty);
@@ -286,7 +286,7 @@ namespace HexPortal.Tests
         {
             var b = new TestBoard();
             int m = b.Unit(UnitClass.Rider, A, H(-3, 0));            // v3.4: a Rider (sight 3); the Portal is always Visible (V-06)
-            int target = b.Unit(UnitClass.Healer, B, Board.Portal);
+            int target = b.Unit(UnitClass.PortalBearer, B, Board.Portal); // v4.5: only a Bearer stands on the Portal
             b.Unit(UnitClass.Guardian, B, H(1, 0));                  // next to the target, hidden from A now
             var s = b.Build();
             Assert.That(Visibility.VisibleCells(s, A).Contains(H(1, 0)), Is.False);
@@ -294,7 +294,7 @@ namespace HexPortal.Tests
             Assert.That(Engine.GetLegalCommands(s, A), Does.Contain(cmd));
             Engine.Apply(s, cmd);
             Assert.That(Visibility.VisibleCells(s, A).Contains(H(1, 0)), Is.True); // seen after the arrival: cover now
-            Assert.That(s.GetUnit(target).Health, Is.EqualTo(Hp(UnitClass.Healer) - Def(UnitClass.Rider).Attack - Catalog.RiderChargeBonus));
+            Assert.That(s.GetUnit(target).Health, Is.EqualTo(Hp(UnitClass.PortalBearer) - Def(UnitClass.Rider).Attack - Catalog.RiderChargeBonus));
         }
 
         /// <summary>T-05 (v3.2): if the arrival kills the unit (tower shot), the attack does not happen; the 2 Energy is spent.</summary>

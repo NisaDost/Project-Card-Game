@@ -161,7 +161,7 @@ namespace HexPortal.Core
             for (int d = 0; d < 6; d++)
             {
                 var n = target.Neighbor(d);
-                if (!Board.IsOnBoard(n) || !Movement.IsEmpty(state, n)) continue;
+                if (!Board.IsOnBoard(n) || !Movement.IsEmpty(state, n) || !Movement.MayStandOn(assassin, n)) continue; // W-01 v4.5
                 int dist = Hex.Distance(assassin.Pos, n);
                 int index = Board.IndexOf(assassin.Owner == PlayerId.A ? n : n.Mirror());
                 if (best == null || dist < bestDist || dist == bestDist && index < bestIndex)

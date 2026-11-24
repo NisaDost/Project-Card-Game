@@ -320,17 +320,8 @@ namespace HexPortal.Core
                 score -= lead * (ctx.Completed > 0 ? AiWeights.PortalLeadOneQuest : AiWeights.PortalLead);
             if (ctx.PortalOpen) score += EscortScore(s, ctx, own, enemies, bearerDist != int.MaxValue);
             var onPortal = s.UnitAt(Board.Portal);
-            if (onPortal != null && onPortal.Owner == me && ctx.PortalOpen)
-                score += onPortal.Class == UnitClass.PortalBearer ? AiWeights.PortalHoldOpen : -AiWeights.OwnBlockerOnOpenPortal;
-            if (ctx.PortalOpen && onPortal != null && onPortal.Class != UnitClass.PortalBearer)
-            {
-                // Portal contest: an enemy blocker on the own open Portal is a target; the own blocker makes way for the own Bearer
-                // once the Bearer can reach the Portal this turn (Bearer Move, v4.4; this cancels the block bonus below).
-                if (onPortal.Owner != me)
-                    score -= AiWeights.EnemyBlockerOnOwnPortal + AiWeights.EnemyBlockerHealth * onPortal.Health;
-                else if (ctx.EnemyPortalOpen && bearerDist <= Catalog.PortalBearer.Move)
-                    score -= AiWeights.BlockOpenEnemyPortal;
-            }
+            // W-01 v4.5: only a Bearer can stand on the Portal, so there is no blocker logic.
+            if (onPortal != null && onPortal.Owner == me && ctx.PortalOpen) score += AiWeights.PortalHoldOpen;
             foreach (var t in s.Torches) // V-12: a few forward torches, spread out
             {
                 if (t.Owner != me || !ownTower.IsPlaced || Hex.Distance(t.Pos, ownTower.Pos) < AiWeights.TorchMinTowerDistance) continue;
@@ -341,9 +332,8 @@ namespace HexPortal.Core
             }
             if (ctx.EnemyPortalOpen)
             {
-                // Stop the opponent's Portal win: block the Portal, hit or remove a unit waiting on it, keep others away.
-                if (onPortal != null && onPortal.Owner == me) score += AiWeights.BlockOpenEnemyPortal;
-                if (onPortal != null && onPortal.Owner != me && onPortal.Class == UnitClass.PortalBearer) // v4.0: only a Bearer threatens
+                // Stop the opponent's Portal win: hit the Bearer waiting on it, keep others away (W-01 v4.5: no blocking).
+                if (onPortal != null && onPortal.Owner != me)
                     score -= AiWeights.EnemyOnOpenPortal + AiWeights.EnemyWaiterHealth * onPortal.Health;
                 foreach (var e in enemies)
                 {

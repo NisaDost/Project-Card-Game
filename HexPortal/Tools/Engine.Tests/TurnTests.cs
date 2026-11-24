@@ -40,8 +40,8 @@ namespace HexPortal.Tests
         public void T05_MoveAttack_OneCommand_TwoEnergy_OnePerTargetListed()
         {
             var b = new TestBoard();
-            int g = b.Unit(UnitClass.Guardian, A, H(-1, 0)); // Move 1, adjacent range
-            b.Unit(UnitClass.Guardian, B, H(1, 0));
+            int g = b.Unit(UnitClass.Guardian, A, H(-1, 2)); // Move 1, adjacent range
+            b.Unit(UnitClass.Guardian, B, H(1, 2));
             var s = b.Build();
             var legal = Engine.GetLegalCommands(s, A);
             var ma = legal.OfType<MoveAttackCommand>().Where(c => c.UnitId == g).ToList();
@@ -51,11 +51,11 @@ namespace HexPortal.Tests
             var expected = Board.Cells.Where(targets.Contains)
                 .Select(t => new MoveAttackCommand(A, g, MoveAttack.ApproachFor(s, s.GetUnit(g), t).Value, t)).ToList();
             Assert.That(ma, Is.EqualTo(expected));
-            Assert.That(ma, Does.Contain(new MoveAttackCommand(A, g, H(0, 0), H(1, 0))));
-            Assert.That(ma.All(c => c.Approach != H(-1, 0)), Is.True); // staying in place is a plain attack
+            Assert.That(ma, Does.Contain(new MoveAttackCommand(A, g, H(0, 2), H(1, 2))));
+            Assert.That(ma.All(c => c.Approach != H(-1, 2)), Is.True); // staying in place is a plain attack
 
-            var ev = Engine.Apply(s, new MoveAttackCommand(A, g, H(0, 0), H(1, 0)));
-            Assert.That(ev.OfType<UnitMoved>().Single().To, Is.EqualTo(H(0, 0)));
+            var ev = Engine.Apply(s, new MoveAttackCommand(A, g, H(0, 2), H(1, 2)));
+            Assert.That(ev.OfType<UnitMoved>().Single().To, Is.EqualTo(H(0, 2)));
             Assert.That(ev.OfType<DamageDealt>().Single().Amount, Is.EqualTo(Catalog.Units.Single(u => u.Class == UnitClass.Guardian).Attack));
             Assert.That(s.GetEnergy(A), Is.EqualTo(Catalog.EnergyPerTurn - Catalog.MoveAttackEnergy));
             Assert.That(s.GetUnit(g).ActedThisTurn, Is.True);
@@ -90,43 +90,43 @@ namespace HexPortal.Tests
         public void T05_NoAttackAfterAMove_NoMoveAfterAnAttack()
         {
             var b = new TestBoard();
-            int g = b.Unit(UnitClass.Guardian, A, H(-1, 0));
-            b.Unit(UnitClass.Guardian, B, H(1, 0));
+            int g = b.Unit(UnitClass.Guardian, A, H(-1, 2));
+            b.Unit(UnitClass.Guardian, B, H(1, 2));
             var s = b.Build();
-            Engine.Apply(s, new MoveCommand(A, g, H(0, 0)));
+            Engine.Apply(s, new MoveCommand(A, g, H(0, 2)));
             Assert.That(Engine.GetLegalCommands(s, A).Any(c => c is AttackCommand || c is MoveAttackCommand || c is OverwatchCommand), Is.False);
-            Assert.Throws<IllegalCommandException>(() => Engine.Apply(s, new AttackCommand(A, g, H(1, 0))));
+            Assert.Throws<IllegalCommandException>(() => Engine.Apply(s, new AttackCommand(A, g, H(1, 2))));
 
             var b2 = new TestBoard();
-            int g2 = b2.Unit(UnitClass.Guardian, A, H(0, 0));
-            b2.Unit(UnitClass.Guardian, B, H(1, 0));
+            int g2 = b2.Unit(UnitClass.Guardian, A, H(0, 2));
+            b2.Unit(UnitClass.Guardian, B, H(1, 2));
             var s2 = b2.Build();
-            Engine.Apply(s2, new AttackCommand(A, g2, H(1, 0)));
-            Assert.Throws<IllegalCommandException>(() => Engine.Apply(s2, new MoveCommand(A, g2, H(-1, 0))));
-            Assert.Throws<IllegalCommandException>(() => Engine.Apply(s2, new MoveAttackCommand(A, g2, H(0, 1), H(1, 0))));
+            Engine.Apply(s2, new AttackCommand(A, g2, H(1, 2)));
+            Assert.Throws<IllegalCommandException>(() => Engine.Apply(s2, new MoveCommand(A, g2, H(-1, 2))));
+            Assert.Throws<IllegalCommandException>(() => Engine.Apply(s2, new MoveAttackCommand(A, g2, H(0, 3), H(1, 2))));
         }
 
         [Test]
         public void T05_C14_C19_WindStepExtendsTheMoveAttack_RootedUnitsCannotMoveAttack()
         {
             var b = new TestBoard().Mana(A, 1);
-            int g = b.Unit(UnitClass.Guardian, A, H(-3, 0));
-            b.Unit(UnitClass.Archer, A, H(0, 1)); // sees the target (V-07: legality from what A sees now)
-            b.Unit(UnitClass.Guardian, B, H(1, 0));
+            int g = b.Unit(UnitClass.Guardian, A, H(-3, 2));
+            b.Unit(UnitClass.Archer, A, H(0, 3)); // sees the target (V-07: legality from what A sees now)
+            b.Unit(UnitClass.Guardian, B, H(1, 2));
             int wind = b.Hand(A, "C-14");
             var s = b.Build();
-            Engine.Apply(s, new PlayCardCommand(A, wind, H(-3, 0)));
-            Engine.Apply(s, new MoveAttackCommand(A, g, H(0, 0), H(1, 0))); // 3 steps: Move 1 + Wind Step 2
+            Engine.Apply(s, new PlayCardCommand(A, wind, H(-3, 2)));
+            Engine.Apply(s, new MoveAttackCommand(A, g, H(0, 2), H(1, 2))); // 3 steps: Move 1 + Wind Step 2
             Assert.That(s.GetUnit(g).ActedThisTurn, Is.True);
 
             var b2 = new TestBoard();
-            int r = b2.Unit(UnitClass.Guardian, A, H(0, 0));
-            b2.Unit(UnitClass.Guardian, B, H(1, 0));
+            int r = b2.Unit(UnitClass.Guardian, A, H(0, 2));
+            b2.Unit(UnitClass.Guardian, B, H(1, 2));
             b2.Effect(r, "C-19");
             var s2 = b2.Build();
             var legal = Engine.GetLegalCommands(s2, A);
             Assert.That(legal.Any(c => c is MoveCommand || c is MoveAttackCommand), Is.False);
-            Assert.That(legal, Does.Contain(new AttackCommand(A, r, H(1, 0))));
+            Assert.That(legal, Does.Contain(new AttackCommand(A, r, H(1, 2))));
         }
 
         [Test]
@@ -148,9 +148,9 @@ namespace HexPortal.Tests
         public void T05_UnspentEnergyNotCarried()
         {
             var b = new TestBoard();
-            int g = b.Unit(UnitClass.Guardian, A, H(-1, 0));
+            int g = b.Unit(UnitClass.Guardian, A, H(-1, 2));
             var s = b.Build();
-            Engine.Apply(s, new MoveCommand(A, g, H(0, 0)));
+            Engine.Apply(s, new MoveCommand(A, g, H(0, 2)));
             Assert.That(s.GetEnergy(A), Is.EqualTo(2));
             Engine.Apply(s, new EndTurnCommand(A));
             Assert.That(s.GetEnergy(A), Is.EqualTo(0));

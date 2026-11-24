@@ -70,7 +70,7 @@ namespace HexPortal.Core.Data
 
         /// <summary>U-44 Portal Bearer: not a card (no Cost, no biome), not in Units/CharacterCards. v4.4: Move 1, still nimble like the Rider (U-09, Movement).</summary>
         public static readonly UnitDef PortalBearer =
-            new UnitDef("U-44", UnitClass.PortalBearer, 0, 10, 80, 1, 2, RangeKind.Adjacent, 1, 1);
+            new UnitDef("U-44", UnitClass.PortalBearer, 0, 10, 80, 2, 2, RangeKind.Adjacent, 1, 1);
 
         //                                        hp  atk min max sight move
         public static readonly TowerDef Tower = new TowerDef(200, 30, 1, 2, 2, 0); // U-06 (v4.3)

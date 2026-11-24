@@ -169,15 +169,40 @@ Label { color: rgb(245, 245, 250); -unity-font-style: bold; }
 .dragging { position: absolute; display: none; opacity: 0.85; }
 .hand-group { flex-direction: row; align-items: flex-end; margin: 0 10px; }
 
-/* ---------- UX-11 info panel (left; display only) ---------- */
-.info-panel { position: absolute; left: 10px; top: 204px; width: 460px; bottom: 320px; padding: 12px 16px;
-    background-color: rgba(20, 24, 40, 0.95); border-radius: 18px; border-width: 4px; border-color: rgb(120, 140, 200);
+/* ---------- UX-11 detail panel (GUI 3.2): right side, card style, FIXED size for every item; display only ---------- */
+.info-panel { position: absolute; right: 324px; top: 130px; width: 440px; height: 670px; padding: 18px 20px;
+    flex-direction: column; align-items: stretch; flex-shrink: 0;
+    background-color: rgb(244, 240, 230); border-radius: 22px; border-width: 5px; border-color: rgb(143, 155, 176);
     display: none; overflow: hidden; }
-.info-head { flex-direction: row; align-items: center; margin-bottom: 8px; padding-bottom: 6px;
-    border-bottom-width: 2px; border-color: rgba(120, 140, 200, 0.5); }
-.info-icon { font-size: 38px; width: 50px; -unity-text-align: middle-center; }
-.info-title { font-size: 32px; flex-shrink: 1; white-space: normal; }
-.info-text { font-size: 22px; white-space: normal; -unity-font-style: normal; color: rgb(230, 232, 240); }
+.info-title { font-size: 34px; color: rgb(30, 34, 46); -unity-text-align: middle-center; margin: 0; padding: 0; white-space: nowrap; }
+.info-sub { font-size: 20px; color: rgb(90, 100, 118); -unity-text-align: middle-center; margin: 0 0 6px 0; padding: 0; -unity-font-style: normal; }
+.info-preview { height: 196px; flex-shrink: 0; border-radius: 14px; background-color: rgb(214, 224, 240); align-items: center;
+    justify-content: center; overflow: hidden; -unity-background-scale-mode: scale-to-fit; }
+.info-preview > .icon { width: 140px; height: 140px; }
+.info-stats { flex-direction: row; height: 74px; flex-shrink: 0; margin-top: 8px; }
+.info-stat { flex-grow: 1; flex-basis: 0; margin: 0 2px; border-radius: 10px; align-items: center; justify-content: center; }
+.info-stat > .icon-label { flex-direction: row; align-items: center; }
+.info-stat .icon { width: 18px; height: 18px; color: white; margin-right: 3px; }
+.info-stat Label { color: white; font-size: 22px; margin: 0; padding: 0; }
+.info-stat > .stat-caption { font-size: 15px; -unity-font-style: normal; }
+.info-stat.hp { background-color: rgb(46, 160, 90); flex-grow: 1.6; }
+.info-stat.atk { background-color: rgb(200, 62, 58); }
+.info-stat.mv { background-color: rgb(52, 132, 210); }
+.info-stat.rng { background-color: rgb(128, 82, 190); }
+.info-fx { flex-direction: row; flex-wrap: wrap; height: 68px; flex-shrink: 0; margin-top: 8px; align-content: flex-start; }
+.info-fx > .fx { flex-direction: row; align-items: center; padding: 2px 8px; margin: 2px 4px 2px 0; border-radius: 8px; height: 30px; }
+.info-fx .icon { width: 20px; height: 20px; color: white; margin-right: 4px; }
+.info-fx Label { font-size: 18px; color: white; margin: 0; padding: 0; }
+.info-fx > .fx.buff { background-color: rgb(46, 125, 79); }
+.info-fx > .fx.debuff { background-color: rgb(142, 47, 69); }
+.info-fx > .fx.watch { background-color: rgb(190, 150, 20); }
+.info-fx > .fx.none { background-color: rgba(0, 0, 0, 0); }
+.info-fx > .fx.none Label { color: rgb(110, 118, 132); }
+.info-cost { flex-direction: row; align-items: center; height: 36px; flex-shrink: 0; }
+.info-cost .icon { width: 24px; height: 24px; color: rgb(52, 120, 230); margin-right: 4px; }
+.info-cost Label { font-size: 22px; color: rgb(30, 34, 46); margin: 0; padding: 0; }
+.info-text { flex-grow: 1; flex-shrink: 1; font-size: 18px; white-space: normal; -unity-font-style: normal; color: rgb(47, 54, 70);
+    overflow: hidden; margin: 4px 0 0 0; padding: 0; }
 
 /* ---------- Popups and screens ---------- */
 .popup { position: absolute; left: 26%; right: 26%; top: 13%; max-height: 80%; padding: 24px 30px; background-color: rgba(20, 24, 40, 0.98);
@@ -205,10 +230,10 @@ Label { color: rgb(245, 245, 250); -unity-font-style: bold; }
 .unit-tag.ghost { opacity: 0.45; }
 .unit-tag.dim { opacity: 0.65; }
 .hp-row { flex-direction: row; align-items: center; }
-.hp-bar { width: 70px; height: 16px; border-radius: 8px; background-color: rgba(0, 0, 0, 0.6); border-width: 2px;
+.hp-bar { width: 54px; height: 12px; border-radius: 6px; background-color: rgba(0, 0, 0, 0.6); border-width: 2px;
     border-color: rgba(0, 0, 0, 0.55); overflow: hidden; }
 .hp-fill { position: absolute; left: 0; top: 0; bottom: 0; background-color: rgb(60, 220, 80); }
-.hp-text { font-size: 24px; color: white; margin: 0 0 0 4px; padding: 0; -unity-text-align: middle-left; -unity-text-outline-width: 2px;
+.hp-text { font-size: 20px; color: white; margin: 0 0 0 4px; padding: 0; -unity-text-align: middle-left; -unity-text-outline-width: 2px;
     -unity-text-outline-color: black; }
 .chips { flex-direction: row; justify-content: center; margin-top: 2px; }
 .chip { font-size: 22px; padding: 0 4px; margin: 0 2px; border-radius: 8px; -unity-text-align: middle-center; color: white; }
@@ -270,4 +295,12 @@ Label { color: rgb(245, 245, 250); -unity-font-style: bold; }
 .slot-cost > Label { font-size: 22px; color: white; }
 .slot-icon { width: 34px; height: 34px; margin-left: 6px; color: white; }
 .slot-name { font-size: 20px; white-space: normal; -unity-text-align: middle-center; margin-top: 4px; }
-.info-icon > .icon { width: 42px; height: 42px; }
+/* GUI 3.2: Sound and the developer-info toggle share one row so the pause menu keeps its height. */
+.pause-row > .btn { flex-grow: 1; flex-basis: 0; font-size: 28px; white-space: normal; }
+.pause-row > .btn { margin-left: 4px; margin-right: 4px; }
+/* GUI 3.2: compact one-row unit tag (Health bar, value, Attack chip, marker icon). */
+.hp-row > .chip { font-size: 18px; padding: 0 3px; margin: 0 0 0 3px; border-radius: 6px; }
+.hp-row > .chip > .icon { width: 15px; height: 15px; margin-right: 1px; }
+.hp-row > .chip > Label { font-size: 18px; }
+.hp-row > .chip-spot > .icon { margin-right: 0; }
+.unit-tag { padding: 0 2px; }

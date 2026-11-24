@@ -92,17 +92,17 @@ namespace HexPortal.Tests
         }
 
         [Test]
-        public void U44_U09_TheBearerMovesOneStep_NotOntoUnitsOrMountains()
+        public void U44_U09_TheBearerMovesTwoSteps_OverUnits_NotOntoThemOrMountains()
         {
             var b = new TestBoard();
             int bearer = b.Unit(UnitClass.PortalBearer, A, H(0, 2));
             b.Unit(UnitClass.Guardian, A, H(0, 1));
             var s = b.Build();
             var dest = Movement.Destinations(s, s.GetUnit(bearer)).ToList();
-            Assert.That(dest, Does.Not.Contain(Board.Portal), "Move 1 cannot jump over the Guardian to the Portal");
+            Assert.That(dest, Does.Contain(Board.Portal), "v4.5 Move 2 + nimble: over the Guardian onto the Portal");
             Assert.That(dest, Does.Not.Contain(H(0, 1)));
-            Assert.That(dest.All(c => Hex.Distance(c, H(0, 2)) == 1), Is.True);
-            Assert.That(dest.Count, Is.EqualTo(5));
+            Assert.That(dest.All(c => Hex.Distance(c, H(0, 2)) <= 2), Is.True);
+            Assert.That(dest.Count, Is.EqualTo(17));
 
             var m = new TestBoard().Mountain(H(1, 0)).Mountain(H(1, -1)).Mountain(H(0, -1)).Mountain(H(-1, 0)).Mountain(H(-1, 1)).Mountain(H(0, 1));
             int mb = m.Unit(UnitClass.PortalBearer, A, Board.Portal);
@@ -114,7 +114,7 @@ namespace HexPortal.Tests
         public void U44_StatsComeFromTheCatalog_NotACard()
         {
             var d = Catalog.PortalBearer;
-            Assert.That((d.Id, d.Attack, d.Health, d.Move, d.Sight, d.Range, d.MaxRange), Is.EqualTo(("U-44", 10, 80, 1, 2, RangeKind.Adjacent, 1)));
+            Assert.That((d.Id, d.Attack, d.Health, d.Move, d.Sight, d.Range, d.MaxRange), Is.EqualTo(("U-44", 10, 80, 2, 2, RangeKind.Adjacent, 1)));
             Assert.That(Unit.DefOf(UnitClass.PortalBearer), Is.SameAs(d));
             Assert.That(Catalog.Units.Any(u => u.Class == UnitClass.PortalBearer), Is.False);
             Assert.That(Catalog.CharacterCards.Any(c => c.Class == UnitClass.PortalBearer), Is.False);
@@ -206,7 +206,7 @@ namespace HexPortal.Tests
         {
             var b = new TestBoard().Round(3).Quests(A, "Q-12", "Q-13", "Q-17").QuestStatus(A, "Q-12", QuestStatus.Completed)
                 .QuestStatus(A, "Q-13", QuestStatus.Completed);
-            b.Unit(UnitClass.Guardian, A, Board.Portal);
+            b.Unit(UnitClass.Guardian, A, Board.Portal); // built directly: unreachable since v4.5, the win check stays Bearer-only
             var s = b.Build();
             End(s);
             End(s);
@@ -216,12 +216,12 @@ namespace HexPortal.Tests
         }
 
         [Test]
-        public void W01_ANonBearerOnThePortalStillBlocksTheEnemyBearer()
+        public void W01_V45_AnEnemyBearerOnThePortalBlocksTheOwnBearer()
         {
             var b = new TestBoard().Round(3).Quests(A, "Q-12", "Q-13", "Q-17").QuestStatus(A, "Q-12", QuestStatus.Completed)
                 .QuestStatus(A, "Q-13", QuestStatus.Completed);
             int bearer = b.Unit(UnitClass.PortalBearer, A, H(0, 1));
-            b.Unit(UnitClass.Guardian, B, Board.Portal);
+            b.Unit(UnitClass.PortalBearer, B, Board.Portal); // v4.5: no other unit can stand there
             var s = b.Build();
             Assert.That(Movement.Destinations(s, s.GetUnit(bearer)), Does.Not.Contain(Board.Portal));
         }

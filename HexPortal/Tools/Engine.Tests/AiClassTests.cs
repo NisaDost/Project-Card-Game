@@ -62,7 +62,7 @@ namespace HexPortal.Tests
         [Test]
         public void AI02_W01_U44_TheBearerNextToTheOpenPortalStepsOntoIt()
         {
-            // v4.4: Bearer Move 1, so it reaches the Portal only from a neighbouring cell; it must take that step.
+            // From a neighbouring cell it must take the step onto the open Portal.
             var tb = PortalOpen(new TestBoard().Energy(A, 1).Mana(A, 0), A);
             int bearer = tb.Unit(UnitClass.PortalBearer, A, H(0, 1));
             tb.Unit(UnitClass.Guardian, A, H(0, 2));
@@ -76,7 +76,6 @@ namespace HexPortal.Tests
         {
             var tb = PortalOpen(new TestBoard().Energy(A, 1).Mana(A, 0), B);
             int archer = tb.Unit(UnitClass.Archer, A, H(0, 1));
-            tb.Unit(UnitClass.Guardian, A, Board.Portal); // already blocking (W-01)
             tb.Unit(UnitClass.PortalBearer, B, H(0, -2));
             tb.Unit(UnitClass.Mage, B, H(3, -2));
             var s = tb.Build();

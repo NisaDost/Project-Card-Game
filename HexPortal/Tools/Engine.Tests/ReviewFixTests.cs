@@ -83,7 +83,7 @@ namespace HexPortal.Tests
         {
             var b = new TestBoard().Energy(A, 1);
             int a = b.Unit(UnitClass.Assassin, A, H(0, 2));
-            int far = b.Unit(UnitClass.Healer, B, H(0, -1));  // will stop at distance 2
+            int far = b.Unit(UnitClass.PortalBearer, B, H(0, -1));  // will stop at distance 2 (W-01 v4.5: on the Portal, so a Bearer)
             int near = b.Unit(UnitClass.Healer, B, H(2, 0));  // will stop next to it
             var s = b.Build();
             Engine.Apply(s, new OverwatchCommand(A, a));

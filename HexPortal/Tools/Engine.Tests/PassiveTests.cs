@@ -12,7 +12,7 @@ namespace HexPortal.Tests
     {
         static readonly PlayerId A = PlayerId.A, B = PlayerId.B;
         static Hex H(int q, int r) => new Hex(q, r);
-        static int MaxHp(UnitClass c) => Catalog.Units.Single(u => u.Class == c).Health;
+        static int MaxHp(UnitClass c) => Unit.DefOf(c).Health;
         static readonly int Spike = Catalog.SupportCards.Single(c => c.Id == "C-20").Amount;
         static int PAmount(string id) => Catalog.Passives.Single(p => p.Id == id).Amount;
 
@@ -355,20 +355,20 @@ namespace HexPortal.Tests
         public void P06_EnemyMovingOntoThePortalTakesItsDamage()
         {
             var b = new TestBoard().Round(3).Passive(B, "P-06");
-            int rider = b.Unit(UnitClass.Rider, A, H(0, 2));
+            int rider = b.Unit(UnitClass.PortalBearer, A, H(0, 2));
             var s = b.Build();
             var ev = Engine.Apply(s, new MoveCommand(A, rider, Board.Portal));
             AssertRevealed(ev, B, "P-06", s);
             var d = ev.OfType<DamageDealt>().Single();
             Assert.That((d.Kind, d.Amount, d.SourcePlayer, d.TargetUnitId), Is.EqualTo((DamageKind.PortalWarden, PAmount("P-06"), B, rider)));
-            Assert.That(s.GetUnit(rider).Health, Is.EqualTo(MaxHp(UnitClass.Rider) - PAmount("P-06")));
+            Assert.That(s.GetUnit(rider).Health, Is.EqualTo(MaxHp(UnitClass.PortalBearer) - PAmount("P-06")));
         }
 
         [Test]
         public void P06_ADeathMeansNoShots_AndTheKillCountsForThePassiveOwner()
         {
             var b = new TestBoard().Round(3).Passive(B, "P-06").Tower(B, H(1, -1));
-            int archer = b.Unit(UnitClass.Archer, A, H(0, 2), health: PAmount("P-06")); // wounded: the P-06 hit kills it
+            int archer = b.Unit(UnitClass.PortalBearer, A, H(0, 2), health: PAmount("P-06")); // wounded: the P-06 hit kills it
             int watcher = b.Unit(UnitClass.Archer, B, H(0, -2));
             b.U(watcher).OnOverwatch = true;
             var s = b.Build();
@@ -383,7 +383,7 @@ namespace HexPortal.Tests
         public void P06_ResolvesBeforeTheTowerShot_WhenTheUnitSurvives()
         {
             var b = new TestBoard().Round(3).Passive(B, "P-06").Tower(B, H(1, -1));
-            int guardian = b.Unit(UnitClass.Guardian, A, H(0, 1));
+            int guardian = b.Unit(UnitClass.PortalBearer, A, H(0, 1));
             var s = b.Build();
             var ev = Engine.Apply(s, new MoveCommand(A, guardian, Board.Portal));
             Assert.That(ev.OfType<DamageDealt>().Select(d => d.Kind), Is.EqualTo(new[] { DamageKind.PortalWarden, DamageKind.TowerShot }));
@@ -394,7 +394,7 @@ namespace HexPortal.Tests
         {
             var b = new TestBoard().Round(3).Passive(A, "P-06").Mana(A, 1);
             b.Unit(UnitClass.Archer, A, H(0, 2));
-            int target = b.Unit(UnitClass.Guardian, B, H(0, 1));
+            int target = b.Unit(UnitClass.PortalBearer, B, H(0, 1));
             b.Unit(UnitClass.Guardian, B, H(0, -1)); // stops the push on the Portal
             int push = b.Hand(A, "C-18");
             var s = b.Build();
@@ -403,7 +403,7 @@ namespace HexPortal.Tests
             AssertRevealed(ev, A, "P-06", s);
             // C-18 (v4.0): the Guardian behind stops the push, so the collision damage comes first, then P-06 on the stop.
             Assert.That(ev.OfType<DamageDealt>().Select(d => d.Kind), Is.EqualTo(new[] { DamageKind.Collision, DamageKind.PortalWarden }));
-            Assert.That(s.GetUnit(target).Health, Is.EqualTo(MaxHp(UnitClass.Guardian) - Catalog.PushCollisionDamage - PAmount("P-06")));
+            Assert.That(s.GetUnit(target).Health, Is.EqualTo(MaxHp(UnitClass.PortalBearer) - Catalog.PushCollisionDamage - PAmount("P-06")));
         }
 
         [Test]
@@ -435,13 +435,13 @@ namespace HexPortal.Tests
         public void P06_ShieldBlocksIt_AndTheOwnersUnitsAreNeverHit()
         {
             var b = new TestBoard().Round(3).Passive(A, "P-06").Passive(B, "P-06");
-            int shielded = b.Unit(UnitClass.Guardian, A, H(0, 1));
+            int shielded = b.Unit(UnitClass.PortalBearer, A, H(0, 1));
             b.Effect(shielded, "C-12");
             var s = b.Build();
             var ev = Engine.Apply(s, new MoveCommand(A, shielded, Board.Portal));
             Assert.That(ev.OfType<ShieldBlocked>().Single().Kind, Is.EqualTo(DamageKind.PortalWarden));
             Assert.That(ev.OfType<PassiveRevealed>().Select(r => r.Player), Is.EqualTo(new[] { B })); // A's own P-06 never fires
-            Assert.That(s.GetUnit(shielded).Health, Is.EqualTo(MaxHp(UnitClass.Guardian)));
+            Assert.That(s.GetUnit(shielded).Health, Is.EqualTo(MaxHp(UnitClass.PortalBearer)));
         }
     }
 }
