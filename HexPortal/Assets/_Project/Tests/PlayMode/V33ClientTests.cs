@@ -60,7 +60,7 @@ namespace HexPortal.Game.Tests
                 {
                     sawUnit = true;
                     yield return null;
-                    Assert.That(app.Ui.Root.Query<Label>(className: "chip-range").ToList().Any(l => l.text.StartsWith("➶")), Is.True, "UX-13 range chip");
+                    Assert.That(app.Ui.Root.Query<IconLabel>(className: "chip-range").ToList().Any(l => l.Icon.Kind == "range" && l.style.display != DisplayStyle.None && !string.IsNullOrEmpty(l.text)), Is.True, "UX-13 range chip (drawn range icon + numbers)");
                 }
             }
             Assert.That(sawUnit, Is.True);

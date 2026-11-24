@@ -22,7 +22,7 @@ namespace HexPortal.Game
             public string Name;            // "Okçu"
             public string OwnRef;          // possessive for notices, "Okçun"
             public string Letter;          // one-letter tag
-            public string Icon;            // glyph (a sprite reference can be added later)
+            public string Icon;            // drawn icon key (Icons.cs); a sprite reference can replace it later
             public string Ability;         // UX-11 ability line
             public Action<LowPoly.Builder> Model; // model recipe (a prefab reference can replace it later)
             public float ModelScale = 1.35f;
@@ -36,45 +36,45 @@ namespace HexPortal.Game
         {
             public string Name;
             public string Text;            // one-line description (UX-07)
-            public string EffectIcon;      // buff/debuff chip glyph (cards only)
+            public string EffectIcon;      // buff/debuff chip icon key (Icons.cs; cards only)
         }
 
         public sealed class BiomeArt { public string Name; public Color Color; }
 
-        /// <summary>Icon: the small glyph above a unit standing on the marker (UX-16; empty = none).</summary>
+        /// <summary>Icon: the small drawn icon (Icons.cs key) above a unit standing on the marker (UX-16; empty = none).</summary>
         public sealed class MarkerArt { public Color Color; public Func<Mesh> Mesh; public string Icon = ""; public Color TileColor = Color.clear; public bool Glow; }
 
         public static readonly Dictionary<UnitClass, UnitArt> Units = new Dictionary<UnitClass, UnitArt>
         {
-            [UnitClass.Guardian] = new UnitArt { Name = "Muhafız", OwnRef = "Muhafızın", Letter = "M", Icon = "■",
+            [UnitClass.Guardian] = new UnitArt { Name = "Muhafız", OwnRef = "Muhafızın", Letter = "M", Icon = "shield",
                 Ability = "Siper: Komşu dost birimler ve kule saldırıyla hedef alınamaz", Model = GrayboxModels.Guardian },
-            [UnitClass.Rider] = new UnitArt { Name = "Süvari", OwnRef = "Süvarin", Letter = "S", Icon = "➜",
+            [UnitClass.Rider] = new UnitArt { Name = "Süvari", OwnRef = "Süvarin", Letter = "S", Icon = "horse",
                 Ability = "Atik: Birimlerin üstünden geçer. Hücum: İlerle-saldırda +" + Catalog.RiderChargeBonus + " Saldırı", Model = GrayboxModels.Rider },
-            [UnitClass.Archer] = new UnitArt { Name = "Okçu", OwnRef = "Okçun", Letter = "O", Icon = "➶",
+            [UnitClass.Archer] = new UnitArt { Name = "Okçu", OwnRef = "Okçun", Letter = "O", Icon = "bow",
                 Ability = "Uzak atış: Hat üzerindeki hiçbir şey atışı engellemez", Model = GrayboxModels.Archer },
-            [UnitClass.Mage] = new UnitArt { Name = "Büyücü", OwnRef = "Büyücün", Letter = "B", Icon = "✦",
+            [UnitClass.Mage] = new UnitArt { Name = "Büyücü", OwnRef = "Büyücün", Letter = "B", Icon = "orb",
                 Ability = "Patlama: Hedefe komşu düşmanlar " + Catalog.MageSplashDamage + " hasar alır", Model = GrayboxModels.Mage },
-            [UnitClass.Healer] = new UnitArt { Name = "Şifacı", OwnRef = "Şifacın", Letter = "Ş", Icon = "✚",
+            [UnitClass.Healer] = new UnitArt { Name = "Şifacı", OwnRef = "Şifacın", Letter = "Ş", Icon = "cross",
                 Ability = "Şifa: Tur başında komşu dostlar +" + Catalog.HealerHealAmount + " Can", Model = GrayboxModels.Healer },
             // U-44 (v4.0): not a card; spawned when the Portal opens. Numbers come from Catalog.PortalBearer.
-            [UnitClass.PortalBearer] = new UnitArt { Name = "Portal Taşıyıcı", OwnRef = "Portal Taşıyıcın", Letter = "T", Icon = "◎",
+            [UnitClass.PortalBearer] = new UnitArt { Name = "Portal Taşıyıcı", OwnRef = "Portal Taşıyıcın", Letter = "T", Icon = "portal",
                 Ability = "Portal açılınca gelir. Kart değildir, biyomu yoktur", Model = GrayboxModels.PortalBearer },
             // §3.4 (v4.0) new classes. Names and models are temporary (M8); numbers come from Catalog.
-            [UnitClass.Gatherer] = new UnitArt { Name = "Toplayıcı", OwnRef = "Toplayıcın", Letter = "P", Icon = "⛏",
+            [UnitClass.Gatherer] = new UnitArt { Name = "Toplayıcı", OwnRef = "Toplayıcın", Letter = "P", Icon = "pick",
                 Ability = "Toplama: Kaynak toplayan tek sınıf. Tur başında Rün Taşı'nda +" + Catalog.RuneManaBonus + " Mana, Kaynak'ta +"
                     + Catalog.WellspringEnergyBonus + " Enerji", Model = GrayboxModels.Gatherer },
-            [UnitClass.Besieger] = new UnitArt { Name = "Kuşatmacı", OwnRef = "Kuşatmacın", Letter = "K", Icon = "⚒",
+            [UnitClass.Besieger] = new UnitArt { Name = "Kuşatmacı", OwnRef = "Kuşatmacın", Letter = "K", Icon = "hammer",
                 Ability = "Kuşatma: Kuleye " + Catalog.BesiegerTowerAttack + " hasar verir, birimlere yalnızca " + HexPortal.Core.Unit.DefOf(UnitClass.Besieger).Attack,
                 Model = GrayboxModels.Besieger, TowerAttack = Catalog.BesiegerTowerAttack },
-            [UnitClass.Assassin] = new UnitArt { Name = "Suikastçı", OwnRef = "Suikastçın", Letter = "U", Icon = "†",
+            [UnitClass.Assassin] = new UnitArt { Name = "Suikastçı", OwnRef = "Suikastçın", Letter = "U", Icon = "dagger",
                 Ability = "Suikast: " + HexPortal.Core.Unit.DefOf(UnitClass.Assassin).MaxRange + " karoya kadar atılıp vurur. Öldürürse yerine döner, öldüremezse hedefin yanında kalır. Yakın dövüşçü: Uçan'a vuramaz",
                 Model = GrayboxModels.Assassin },
-            [UnitClass.Flyer] = new UnitArt { Name = "Uçan", OwnRef = "Uçanın", Letter = "Ç", Icon = "♠",
+            [UnitClass.Flyer] = new UnitArt { Name = "Uçan", OwnRef = "Uçanın", Letter = "Ç", Icon = "wing",
                 Ability = "Uçuş: Dağ, Nehir, Lav ve birimlerin üstünden geçer, Nehir'de durabilir. Lav ve tuzaktan etkilenmez. Yakın dövüş saldırılarından hasar almaz",
                 Model = GrayboxModels.Flyer, Hover = 0.45f },
         };
 
-        public static readonly UnitArt Tower = new UnitArt { Name = "Kule", Icon = "♜", Model = GrayboxModels.Tower, ModelScale = 1f,
+        public static readonly UnitArt Tower = new UnitArt { Name = "Kule", Icon = "tower", Model = GrayboxModels.Tower, ModelScale = 1f,
             Ability = "Hareket etmez. Rakibin turunda menzilinde duran, sahaya çıkan ya da saldıran tek birime " + Catalog.TowerShotsPerOpponentTurn + " kez ateş eder" };
 
         /// <summary>UX-11 note on a unit whose move-attack has a charge bonus (U-02 Hücum).</summary>
@@ -88,18 +88,18 @@ namespace HexPortal.Game
 
         public static readonly Dictionary<string, ItemArt> Items = new Dictionary<string, ItemArt>
         {
-            ["C-10"] = new ItemArt { Name = "Öfke", Text = "+" + Card("C-10").Amount + " Saldırı, " + Turns, EffectIcon = "⚔+" },
-            ["C-11"] = new ItemArt { Name = "Dev Gücü", Text = "+" + Card("C-11").Amount + " Saldırı, kalıcı", EffectIcon = "⚔+" },
-            ["C-12"] = new ItemArt { Name = "Kalkan", Text = "Sonraki hasarı engeller", EffectIcon = "◈" },
-            ["C-13"] = new ItemArt { Name = "Şifa İksiri", Text = "+" + Card("C-13").Amount + " Can", EffectIcon = "★" },
-            ["C-14"] = new ItemArt { Name = "Rüzgâr Adımı", Text = "Bu tur +" + Card("C-14").Amount + " Hareket", EffectIcon = "★" },
-            ["C-15"] = new ItemArt { Name = "Işınlanma", Text = "Dost birimi boş karoya taşır", EffectIcon = "★" },
-            ["C-16"] = new ItemArt { Name = "Zayıflık", Text = "−" + Card("C-16").Amount + " Saldırı, " + Turns, EffectIcon = "⚔−" },
-            ["C-17"] = new ItemArt { Name = "Zehir", Text = "Tur başında −" + Card("C-17").Amount + " Can, " + Turns, EffectIcon = "☠" },
-            ["C-18"] = new ItemArt { Name = "İtme", Text = "Düz yönde " + Card("C-18").Amount + " karo iter, çarparsa " + Catalog.PushCollisionDamage + " hasar", EffectIcon = "★" },
-            ["C-19"] = new ItemArt { Name = "Kök Salma", Text = "Hareket edemez, " + Turns, EffectIcon = "⚓" },
-            ["C-20"] = new ItemArt { Name = "Diken Tuzağı", Text = "Tuzak: " + Card("C-20").Amount + " hasar", EffectIcon = "★" },
-            ["C-21"] = new ItemArt { Name = "Ayna Tuzağı", Text = "Tuzak: başlangıca ışınlar", EffectIcon = "★" },
+            ["C-10"] = new ItemArt { Name = "Öfke", Text = "+" + Card("C-10").Amount + " Saldırı, " + Turns, EffectIcon = "sword" },
+            ["C-11"] = new ItemArt { Name = "Dev Gücü", Text = "+" + Card("C-11").Amount + " Saldırı, kalıcı", EffectIcon = "sword" },
+            ["C-12"] = new ItemArt { Name = "Kalkan", Text = "Sonraki hasarı engeller", EffectIcon = "shield" },
+            ["C-13"] = new ItemArt { Name = "Şifa İksiri", Text = "+" + Card("C-13").Amount + " Can", EffectIcon = "heart" },
+            ["C-14"] = new ItemArt { Name = "Rüzgâr Adımı", Text = "Bu tur +" + Card("C-14").Amount + " Hareket", EffectIcon = "boot" },
+            ["C-15"] = new ItemArt { Name = "Işınlanma", Text = "Dost birimi boş karoya taşır", EffectIcon = "portal" },
+            ["C-16"] = new ItemArt { Name = "Zayıflık", Text = "−" + Card("C-16").Amount + " Saldırı, " + Turns, EffectIcon = "weak" },
+            ["C-17"] = new ItemArt { Name = "Zehir", Text = "Tur başında −" + Card("C-17").Amount + " Can, " + Turns, EffectIcon = "poison" },
+            ["C-18"] = new ItemArt { Name = "İtme", Text = "Düz yönde " + Card("C-18").Amount + " karo iter, çarparsa " + Catalog.PushCollisionDamage + " hasar", EffectIcon = "push" },
+            ["C-19"] = new ItemArt { Name = "Kök Salma", Text = "Hareket edemez, " + Turns, EffectIcon = "anchor" },
+            ["C-20"] = new ItemArt { Name = "Diken Tuzağı", Text = "Tuzak: " + Card("C-20").Amount + " hasar", EffectIcon = "spike" },
+            ["C-21"] = new ItemArt { Name = "Ayna Tuzağı", Text = "Tuzak: başlangıca ışınlar", EffectIcon = "mirror" },
             ["Q-10"] = new ItemArt { Name = "Rün Bekçisi", Text = "Aynı rün taşını tut" },
             ["Q-11"] = new ItemArt { Name = "Çift Rün", Text = "İki farklı rün taşında birimin olsun" },
             ["Q-12"] = new ItemArt { Name = "Avcı", Text = Quest("Q-12").Amount + " düşman birimi yok et" },
@@ -121,11 +121,11 @@ namespace HexPortal.Game
             ["E-12"] = new ItemArt { Name = "Rün Yağmuru", Text = "" },
         };
 
-        /// <summary>Card category glyphs (UX-07 card icon).</summary>
+        /// <summary>Card category icon keys (UX-07 card icon, Icons.cs).</summary>
         public static readonly Dictionary<CardCategory, string> CategoryIcons = new Dictionary<CardCategory, string>
         {
-            [CardCategory.Power] = "⚔", [CardCategory.Protection] = "◈", [CardCategory.Movement] = "➜",
-            [CardCategory.Curse] = "☠", [CardCategory.Control] = "⚓", [CardCategory.Trap] = "✱",
+            [CardCategory.Power] = "sword", [CardCategory.Protection] = "shield", [CardCategory.Movement] = "boot",
+            [CardCategory.Curse] = "poison", [CardCategory.Control] = "anchor", [CardCategory.Trap] = "spike",
         };
 
         /// <summary>A-02 biome palette (Forest green, Desert orange, Snow light blue).</summary>
@@ -141,8 +141,8 @@ namespace HexPortal.Game
         public static readonly Dictionary<Marker, MarkerArt> Markers = new Dictionary<Marker, MarkerArt>
         {
             [Marker.None] = new MarkerArt { Color = Color.clear, Mesh = null },
-            [Marker.RuneStone] = new MarkerArt { Color = new Color(0.55f, 0.25f, 0.85f), Mesh = () => LowPoly.Rune, Icon = Strings.ManaIcon },
-            [Marker.Wellspring] = new MarkerArt { Color = new Color(0.1f, 0.85f, 0.95f), Mesh = () => LowPoly.Wellspring, Icon = Strings.EnergyIcon },
+            [Marker.RuneStone] = new MarkerArt { Color = new Color(0.55f, 0.25f, 0.85f), Mesh = () => LowPoly.Rune, Icon = "mana" },
+            [Marker.Wellspring] = new MarkerArt { Color = new Color(0.1f, 0.85f, 0.95f), Mesh = () => LowPoly.Wellspring, Icon = "energy" },
             [Marker.Portal] = new MarkerArt { Color = new Color(0.95f, 0.3f, 0.9f), Mesh = () => LowPoly.Portal },
             [Marker.Mountain] = new MarkerArt { Color = new Color(0.35f, 0.33f, 0.32f), Mesh = () => LowPoly.Rock, TileColor = new Color(0.52f, 0.50f, 0.49f) },
             // B-15 / B-16 (v4.0): no biome; the tile itself is the terrain. River = teal-green water (hue ~170°, far from
@@ -177,8 +177,8 @@ namespace HexPortal.Game
 
         public static string Name(string id) => id != null && Items.TryGetValue(id, out var a) ? a.Name : id ?? "";
         public static string Text(string id) => id != null && Items.TryGetValue(id, out var a) ? a.Text : "";
-        public static string EffectIcon(string id) => id != null && Items.TryGetValue(id, out var a) && a.EffectIcon != null ? a.EffectIcon : "★";
-        public static string CardIcon(CardCategory c) => CategoryIcons.TryGetValue(c, out var s) ? s : "✱";
+        public static string EffectIcon(string id) => id != null && Items.TryGetValue(id, out var a) && a.EffectIcon != null ? a.EffectIcon : "star";
+        public static string CardIcon(CardCategory c) => CategoryIcons.TryGetValue(c, out var s) ? s : "spike";
 
         public static string BiomeName(Biome b) => Biomes.TryGetValue(b, out var a) ? a.Name : "";
         public static Color BiomeColor(Biome b) => Biomes.TryGetValue(b, out var a) ? a.Color : NoBiomeColor;

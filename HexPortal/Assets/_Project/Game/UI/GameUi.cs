@@ -25,7 +25,7 @@ namespace HexPortal.Game
         const float NoticeSeconds = 1.8f;
         const float TurnNoticeSeconds = 0.8f;
         const int LogLines = 4;
-        const float HandWidth = 1318f;     // .hand width at the 1920 reference (left 276, right 326); fallback before layout
+        const float HandWidth = 1074f;     // .hand width at the 1920 reference (left 520, right 326); fallback before layout
         const float CardStride = 154f;     // .card width + margins
         const float GroupGap = 20f;        // .hand-group horizontal margins (UX-04 three groups)
         const float DragOffsetX = 73f;     // half a card: the ghost is centred over the finger...
@@ -38,10 +38,12 @@ namespace HexPortal.Game
         readonly Camera cam;
 
         readonly VisualElement screenMenu, screenQuests, screenPassive, screenHandoff, screenResult, hud, questPanel, dragCard, confirmPanel, infoPanel;
-        readonly VisualElement hand, handTraps, handChars, handBuffs, questOptions, passiveOptions, manaPips, energyPips, oppInfo;
+        readonly VisualElement hand, handTraps, handChars, handBuffs, questOptions, passiveOptions, oppInfo;
+        VisualElement oppPlate, mePlate, oppDots, questBars, manaGauge, eventBanner; // GUI 3.1 plates
+        Label oppPortal, oppName, meName, questCaption, eventText;
         readonly VisualElement marketBox;
         readonly Label drawCall;
-        readonly Label timerBank, ownTower, roundLabel, oppTower, oppHand, oppQuests, turnBanner, eventBanner, manaText, manaCaption, energyText,
+        readonly Label timerBank, ownTower, roundLabel, oppTower, oppHand, oppQuests, turnBanner, manaText, energyText,
             timer, prompt, questText, confirmText, toast, notice, eventLog, infoIcon, infoTitle, infoText;
         readonly List<VisualElement> handCards = new List<VisualElement>();
         readonly HashSet<Hex> redCells = new HashSet<Hex>();
@@ -123,23 +125,21 @@ namespace HexPortal.Game
             screenHandoff = root.Q("screen-handoff"); screenResult = root.Q("screen-result"); hud = root.Q("hud");
             questPanel = root.Q("quest-panel"); infoPanel = root.Q("info-panel"); dragCard = root.Q("drag-card"); confirmPanel = root.Q("confirm-panel");
             hand = root.Q("hand"); handTraps = root.Q("hand-traps"); handChars = root.Q("hand-chars"); handBuffs = root.Q("hand-buffs");
-            manaCaption = root.Q<Label>("mana-caption");
             infoIcon = root.Q<Label>("info-icon"); infoTitle = root.Q<Label>("info-title"); infoText = root.Q<Label>("info-text");
             // UX-11 panel is display-only: it overlaps the left board cells, so it must never take taps meant for them
             // (it used to close on tap, which swallowed the first tap on a target under it). It closes on deselect.
             infoPanel.Query<VisualElement>().ForEach(x => x.pickingMode = PickingMode.Ignore); questOptions = root.Q("quest-options"); passiveOptions = root.Q("passive-options");
-            manaPips = root.Q("mana-pips"); energyPips = root.Q("energy-pips"); oppInfo = root.Q("opp-info");
+            oppInfo = root.Q("opp-info");
+            WirePlates();
             ownTower = root.Q<Label>("own-tower"); roundLabel = root.Q<Label>("round");
             oppTower = root.Q<Label>("opp-tower"); oppHand = root.Q<Label>("opp-hand"); oppQuests = root.Q<Label>("opp-quests");
             turnBanner = root.Q<Label>("turn-banner");
-            eventBanner = root.Q<Label>("event-banner"); manaText = root.Q<Label>("mana-text"); energyText = root.Q<Label>("energy-text");
+            manaText = root.Q<Label>("mana-text"); energyText = root.Q<Label>("energy-text");
             timer = root.Q<Label>("timer"); timerBank = root.Q<Label>("timer-bank"); prompt = root.Q<Label>("prompt"); questText = root.Q<Label>("quest-text");
             confirmText = root.Q<Label>("confirm-text");
             toast = root.Q<Label>("toast"); notice = root.Q<Label>("notice");
             notice.pickingMode = PickingMode.Position; // a tap dismisses the notice (it sits in the top strip, never over the board)
             notice.RegisterCallback<PointerDownEvent>(e => { noticeUntil = 0f; notice.style.display = DisplayStyle.None; e.StopPropagation(); }); eventLog = root.Q<Label>("event-log");
-            root.Q<Label>("mana-icon").text = Strings.ManaIcon;
-            root.Q<Label>("energy-icon").text = Strings.EnergyIcon;
             for (int i = 0; i < 3; i++)
             {
                 int slot = i;
@@ -151,12 +151,12 @@ namespace HexPortal.Game
             drawCall = root.Q<Label>("draw-call"); drawCall.text = Strings.DrawCall;
             blindBtn = root.Q<Button>("blind-btn"); blindBtn.text = Strings.Blind; Guard(blindBtn, () => OnDrawSlot(DrawCommand.Blind));
             endBtn = root.Q<Button>("end-btn"); Guard(endBtn, OnEnd);
-            overwatchBtn = root.Q<Button>("overwatch-btn"); overwatchBtn.text = Strings.OverwatchIcon + " " + Strings.Overwatch; Guard(overwatchBtn, OnOverwatch);
-            torchBtn = root.Q<Button>("torch-btn"); torchBtn.text = Strings.TorchIcon + " " + Strings.Torch; Guard(torchBtn, OnTorch);
-            refreshBtn = root.Q<Button>("refresh-btn"); refreshBtn.text = Strings.Refresh; Guard(refreshBtn, OnRefreshMarket);
+            overwatchBtn = root.Q<Button>("overwatch-btn"); SetIconText(overwatchBtn, "eye", Strings.Overwatch); Guard(overwatchBtn, OnOverwatch);
+            torchBtn = root.Q<Button>("torch-btn"); SetIconText(torchBtn, "flame", Strings.Torch); Guard(torchBtn, OnTorch);
+            refreshBtn = root.Q<Button>("refresh-btn"); SetIconText(refreshBtn, "refresh", Strings.Refresh); Guard(refreshBtn, OnRefreshMarket);
             bearerHint = root.Q<Label>("bearer-hint"); bearerHint.text = Strings.BearerPending; bearerHint.style.display = DisplayStyle.None;
             questsConfirm = root.Q<Button>("quests-confirm"); questsConfirm.text = Strings.Confirm; Guard(questsConfirm, OnConfirmQuests);
-            var questBtn = root.Q<Button>("quest-btn"); AddFace(questBtn, Strings.Quests); questBtn.clicked += OpenQuests;
+            var questBtn = root.Q<Button>("quest-btn"); questBtn.text = ""; questBtn.clicked += OpenQuests;
             oppInfo.RegisterCallback<PointerUpEvent>(_ => OpenQuests()); // details live in the panel
             var qc = root.Q<Button>("quest-close"); qc.text = Strings.Close; qc.clicked += CloseQuests;
             root.Q<Label>("quest-title").text = Strings.Quests;
@@ -268,7 +268,7 @@ namespace HexPortal.Game
         {
             pausePanel = root.Q("pause-panel");
             root.Q<Label>("pause-title").text = Strings.PauseTitle;
-            var pb = root.Q<Button>("pause-btn"); AddFace(pb, Strings.PauseIcon); pb.clicked += OpenPause;
+            var pb = root.Q<Button>("pause-btn"); AddFace(pb, ""); pb.Q("pause-btn-face").Add(new Icon("pause")); pb.clicked += OpenPause;
             var resume = root.Q<Button>("pause-resume"); resume.text = Strings.Resume; resume.clicked += ClosePause;
             pauseTimer = root.Q<Button>("pause-timer");
             pauseTimer.clicked += () => { match.SetTimer(!match.TimerEnabled); SyncPauseTexts(); };
@@ -560,8 +560,8 @@ namespace HexPortal.Game
         }
 
         public bool QuestConfirmEnabled => IsOn(questsConfirm);
-        /// <summary>Compact opponent strip (V-09): tower Health, hand count, completed ✓ and failed ✗ quests.</summary>
-        public string OpponentInfoText => oppTower.text + " " + oppHand.text + " " + oppQuests.text;
+        /// <summary>Opponent plate (V-09) as text: tower Health, hand count, completed and failed quests.</summary>
+        public string OpponentInfoText { get; private set; } = "";
         public string QuestPanelText => questText.text;
 
         void OnConfirmQuests() => ApplyCmd(new ChooseQuestsCommand(match.Viewer, pickedQuests));
@@ -585,31 +585,38 @@ namespace HexPortal.Game
         {
             bool setup = v.Phase == GamePhase.Setup;
             bool myTurn = !setup && v.ActivePlayer == v.Viewer;
-            ownTower.text = ArtCatalog.Tower.Icon + " " + v.OwnTowerHealth;
-            roundLabel.text = setup ? Strings.Setup : Strings.RoundShort + v.Round;
-            oppTower.text = ArtCatalog.Tower.Icon + " " + v.EnemyTowerHealth;
-            oppHand.text = Strings.HandIcon + " " + v.OpponentHandCount;
-            oppQuests.text = Strings.QuestDone + v.OpponentCompletedQuests.Count + " " + Strings.QuestFail + v.OpponentFailedQuests.Count; // Q-03, Q-04, V-09
-            turnBanner.text = setup ? Strings.Setup + " · " + Strings.ManaIcon + " " + v.SetupMana + "/" + Catalog.SetupMana : myTurn ? Strings.YourTurn : Strings.OpponentTurn;
+            ownTower.text = v.OwnTowerHealth.ToString();
+            roundLabel.text = setup ? Strings.Setup : Strings.Round + v.Round;
+            oppTower.text = v.EnemyTowerHealth.ToString();
+            oppHand.text = v.OpponentHandCount.ToString();
+            oppQuests.text = Strings.QuestShort; // Q-03, Q-04, V-09: dots below (completed green, failed red)
+            Dots(oppDots, v.OpponentCompletedQuests.Count, v.OpponentFailedQuests.Count);
+            oppPortal.text = v.OpponentPortalOpen ? Strings.PortalOpen : Strings.PortalClosed; // W-01 public
+            OpponentInfoText = v.EnemyTowerHealth + " " + v.OpponentHandCount + " " + Strings.QuestDone + v.OpponentCompletedQuests.Count
+                + " " + Strings.QuestFail + v.OpponentFailedQuests.Count;
+            turnBanner.text = setup ? Strings.SetupMana : myTurn ? Strings.YourTurn : Strings.OpponentTurn;
             turnBanner.EnableInClassList("mine", myTurn);
             turnBanner.EnableInClassList("theirs", !setup && !myTurn);
+            // The active profile grows (GUI 3.1); in setup the own plate is the active one.
+            mePlate.EnableInClassList("active", setup || myTurn);
+            oppPlate.EnableInClassList("active", !setup && !myTurn);
+            meName.text = Strings.PlateYou + " · " + Strings.Player(v.Viewer);
+            oppName.text = match.Mode == MatchMode.VsAi ? Strings.PlateOpponent + " · " + Strings.PlateAi
+                : Strings.PlateOpponent + " · " + Strings.Player(v.Viewer.Opponent());
             eventBanner.style.display = v.AnnouncedEvent != null ? DisplayStyle.Flex : DisplayStyle.None;
-            if (v.AnnouncedEvent != null) eventBanner.text = Strings.EventIcon + " " + ArtCatalog.Name(v.AnnouncedEvent) + " · " + Strings.RoundShort + v.AnnouncedEventRound;
+            if (v.AnnouncedEvent != null) eventText.text = ArtCatalog.Name(v.AnnouncedEvent) + " · " + Strings.RoundShort + v.AnnouncedEventRound;
 
-            // S-05 (v3.0): during setup the Mana meter shows the setup budget left.
+            // S-05 (v3.0): during setup the Mana gauge shows the setup budget left.
             manaText.text = setup ? v.SetupMana + "/" + Catalog.SetupMana : v.Mana.ToString();
-            manaCaption.text = Strings.SetupMana;
-            manaCaption.style.display = setup ? DisplayStyle.Flex : DisplayStyle.None;
+            manaGauge.EnableInClassList("setup", setup);
             energyText.text = v.Energy.ToString();
-            if (setup) Pips(manaPips, v.SetupMana, Mathf.Max(v.SetupMana, Catalog.SetupMana), "mana-pip");
-            else Pips(manaPips, v.Mana, Mathf.Max(v.Mana, Catalog.ManaCap), "mana-pip");
-            Pips(energyPips, v.Energy, Catalog.EnergyPerTurn, "energy-pip");
+            QuestBars(v);
 
             for (int i = 0; i < 3; i++)
             {
                 var card = v.Market[i];
-                market[i].text = card == null ? Strings.SlotName(i) + "\n" + Strings.Empty
-                    : CardIcon(card) + " " + card.Cost + "\n" + CardName(card);
+                SetMarketSlot(market[i], card == null ? null : CardIcon(card), card == null ? "" : card.Cost.ToString(),
+                    card == null ? Strings.SlotName(i) + "\n" + Strings.Empty : CardName(card));
                 SetOn(market[i], !setup && HasDraw(i), DrawReason(v, card == null));
             }
             SetOn(blindBtn, !setup && HasDraw(DrawCommand.Blind), DrawReason(v, false));
@@ -665,16 +672,116 @@ namespace HexPortal.Game
             return Strings.ReasonCannotDraw;
         }
 
-        static void Pips(VisualElement row, int on, int total, string cls)
+        // ---------- GUI 3.1 plates, gauges and drawn icons ----------
+
+        /// <summary>Adds a drawn icon (Icons.cs) to an empty slot element from the UXML.</summary>
+        void Slot(string name, string kind)
         {
-            row.Clear();
-            for (int i = 0; i < total; i++)
+            var slot = root.Q(name);
+            slot.Clear();
+            slot.Add(new Icon(kind));
+        }
+
+        void WirePlates()
+        {
+            oppPlate = root.Q("opp-plate"); mePlate = root.Q("me-plate");
+            oppDots = root.Q("opp-dots"); questBars = root.Q("quest-bars"); manaGauge = root.Q("mana-gauge");
+            eventBanner = root.Q("event-banner"); eventText = root.Q<Label>("event-text");
+            oppPortal = root.Q<Label>("opp-portal"); oppName = root.Q<Label>("opp-name"); meName = root.Q<Label>("me-name");
+            questCaption = root.Q<Label>("quest-caption"); questCaption.text = Strings.Quests;
+            root.Q("opp-avatar").Add(new Icon(ArtCatalog.Tower.Icon));
+            root.Q("me-avatar").Add(new Icon(ArtCatalog.Tower.Icon));
+            Slot("opp-tower-icon", ArtCatalog.Tower.Icon);
+            Slot("own-tower-icon", ArtCatalog.Tower.Icon);
+            Slot("opp-hand-icon", "cards");
+            Slot("opp-portal-icon", "portal");
+            Slot("timer-icon", "clock");
+            Slot("event-icon", "warn");
+            Slot("mana-icon", "mana");
+            Slot("energy-icon", "energy");
+        }
+
+        /// <summary>A button face of a drawn icon and its text (no glyphs).</summary>
+        static void SetIconText(Button b, string icon, string text)
+        {
+            b.text = "";
+            var row = new IconLabel(icon, text) { name = b.name + "-content" };
+            row.AddToClassList("btn-content");
+            b.Add(row);
+        }
+
+        /// <summary>Opponent quests (Q-03, Q-04): one dot per quest, completed green, failed red.</summary>
+        static void Dots(VisualElement row, int done, int failed)
+        {
+            if (row.childCount != Catalog.QuestsPerPlayer)
             {
-                var p = new VisualElement();
-                p.AddToClassList("pip"); p.AddToClassList(cls);
-                if (i >= on) p.AddToClassList("off");
-                row.Add(p);
+                row.Clear();
+                for (int i = 0; i < Catalog.QuestsPerPlayer; i++) { var d = new VisualElement { pickingMode = PickingMode.Ignore }; d.AddToClassList("dot"); row.Add(d); }
             }
+            for (int i = 0; i < row.childCount; i++)
+            {
+                row[i].EnableInClassList("ok", i < done);
+                row[i].EnableInClassList("no", i >= done && i < done + failed);
+            }
+        }
+
+        /// <summary>Own quest progress bars (UX-05 summary; details in the quest panel).</summary>
+        void QuestBars(PlayerView v)
+        {
+            int n = v.QuestProgress.Count;
+            if (questBars.childCount != n)
+            {
+                questBars.Clear();
+                for (int i = 0; i < n; i++)
+                {
+                    var bar = new VisualElement { pickingMode = PickingMode.Ignore };
+                    bar.AddToClassList("qbar");
+                    var fill = new VisualElement { pickingMode = PickingMode.Ignore };
+                    fill.AddToClassList("qbar-fill");
+                    bar.Add(fill);
+                    questBars.Add(bar);
+                }
+            }
+            for (int i = 0; i < n; i++)
+            {
+                var qp = v.QuestProgress[i];
+                var fill = questBars[i][0];
+                float f = qp.Status == QuestStatus.Active ? (qp.Target > 0 ? Mathf.Clamp01((float)qp.Current / qp.Target) : 0f) : 1f;
+                fill.style.width = Length.Percent(f * 100f);
+                fill.EnableInClassList("failed", qp.Status == QuestStatus.Failed);
+            }
+        }
+
+        /// <summary>A Market slot face (to be replaced by the 3.3 drawer): card icon, Mana cost badge, name.</summary>
+        static void SetMarketSlot(Button b, string icon, string cost, string name)
+        {
+            b.text = "";
+            var face = b.Q("slot-face");
+            if (face == null)
+            {
+                face = new VisualElement { name = "slot-face", pickingMode = PickingMode.Ignore };
+                face.AddToClassList("slot-face");
+                var top = new VisualElement { pickingMode = PickingMode.Ignore };
+                top.AddToClassList("icon-row");
+                var badge = new IconLabel("mana") { name = "slot-cost" };
+                badge.AddToClassList("slot-cost");
+                top.Add(badge);
+                var art = new Icon("star") { name = "slot-icon" };
+                art.AddToClassList("slot-icon");
+                top.Add(art);
+                face.Add(top);
+                var label = new Label { name = "slot-name", pickingMode = PickingMode.Ignore };
+                label.AddToClassList("slot-name");
+                face.Add(label);
+                b.Add(face);
+            }
+            var c = face.Q<IconLabel>("slot-cost");
+            var i = face.Q<Icon>("slot-icon");
+            c.style.display = icon == null ? DisplayStyle.None : DisplayStyle.Flex;
+            i.style.display = icon == null ? DisplayStyle.None : DisplayStyle.Flex;
+            c.text = cost;
+            if (icon != null) i.Kind = icon;
+            face.Q<Label>("slot-name").text = name;
         }
 
         /// <summary>Per frame: clock text (cached strings), toast/notice expiry and two-finger pinch. No allocations.</summary>
@@ -695,7 +802,7 @@ namespace HexPortal.Game
         public void TickClock()
         {
             if (Current != Screen.Board || !match.HasMatch) return;
-            if (!match.TimerEnabled) { timer.text = "∞"; timerBank.style.display = DisplayStyle.None; return; }
+            if (!match.TimerEnabled) { timer.text = Strings.NoClock; timerBank.style.display = DisplayStyle.None; return; }
             var v = match.View;
             int t = Mathf.CeilToInt(v.Phase == GamePhase.Setup ? match.SetupSecondsLeft : match.TurnSecondsLeft);
             int b = Mathf.CeilToInt(match.BankSecondsLeft(match.Viewer));
@@ -800,26 +907,37 @@ namespace HexPortal.Game
             el.style.borderTopColor = el.style.borderBottomColor = el.style.borderLeftColor = el.style.borderRightColor = FrameColor(card);
             var top = new VisualElement { pickingMode = PickingMode.Ignore };
             top.AddToClassList("card-top");
-            var cost = new Label(card.Cost.ToString()) { pickingMode = PickingMode.Ignore, name = "card-cost" };
+            // GUI 3.1: the cost badge is a drawn Mana icon + number on the Mana colour (never colour alone).
+            var cost = new IconLabel("mana", card.Cost.ToString()) { name = "card-cost" };
             cost.AddToClassList("card-cost");
-            var icon = new Label(CardIcon(card)) { pickingMode = PickingMode.Ignore };
+            var icon = new VisualElement { pickingMode = PickingMode.Ignore };
             icon.AddToClassList("card-icon");
+            icon.Add(new Icon(CardIcon(card)));
             if (card.IsCharacter) icon.style.color = Color.Lerp(Gfx.BiomeColor(card.Character.Biome), Color.black, 0.35f);
             top.Add(cost); top.Add(icon);
             var name = new Label(CardName(card)) { pickingMode = PickingMode.Ignore, name = "card-name" };
             name.AddToClassList("card-name");
-            string statText = "";
+            var stats = new VisualElement { pickingMode = PickingMode.Ignore, name = "card-stats" };
+            stats.AddToClassList("card-stats");
             if (card.IsCharacter)
             {
                 var d = Unit.DefOf(card.Character.Class);
-                statText = Strings.AttackIcon + d.Attack + " " + Strings.HealthIcon + d.Health + " " + Strings.MoveIcon + d.Move;
+                StatChip(stats, "sword", "atk", d.Attack);
+                StatChip(stats, "heart", "hp", d.Health);
+                StatChip(stats, "boot", "mv", d.Move);
             }
-            var stats = new Label(statText) { pickingMode = PickingMode.Ignore, name = "card-stats" };
-            stats.AddToClassList("card-stats");
             var noteLabel = new Label(note) { pickingMode = PickingMode.Ignore, name = "card-note" };
             noteLabel.AddToClassList("card-note");
             el.Add(top); el.Add(name); el.Add(stats); el.Add(noteLabel);
             return el;
+        }
+
+        static void StatChip(VisualElement row, string icon, string cls, int value)
+        {
+            var c = new IconLabel(icon, value.ToString());
+            c.AddToClassList("stat-chip");
+            c.AddToClassList(cls);
+            row.Add(c);
         }
 
         /// <summary>UX-07: support cards use the rarity colour, character cards the biome colour (A-02).</summary>
@@ -1581,8 +1699,11 @@ namespace HexPortal.Game
         {
             questPanel.style.display = DisplayStyle.None; // UX-16: one panel at a time
             tutorial?.Yield(true);
-            infoIcon.text = icon;
-            infoIcon.style.color = iconColor;
+            infoIcon.text = "";
+            var ic = infoIcon.Q<Icon>();
+            if (ic == null) { ic = new Icon(icon); infoIcon.Add(ic); }
+            ic.Kind = icon;
+            ic.Tint = iconColor;
             infoTitle.text = title;
             infoText.text = body;
             infoPanel.style.display = DisplayStyle.Flex;
@@ -1611,7 +1732,7 @@ namespace HexPortal.Game
             }
             if (own && u.ActedThisTurn) s.Append('\n').Append(Strings.InfoActed);
             if (own) s.Append('\n').Append(Strings.InfoActions);
-            s.Append('\n').Append(Strings.InfoCost).Append(' ').Append(Strings.ManaIcon).Append(' ').Append(d.Cost);
+            s.Append('\n').Append(Strings.InfoCost).Append(' ').Append(d.Cost).Append(' ').Append(Strings.Mana);
             s.Append('\n').Append(ArtCatalog.Ability(u.Class));
             OpenInfo(ArtCatalog.UnitIcon(u.Class), Gfx.BiomeColor(u.Biome), ArtCatalog.UnitName(u.Class), s.ToString());
         }
@@ -1631,7 +1752,7 @@ namespace HexPortal.Game
         void ShowCardInfo(CardInstance c)
         {
             var s = new System.Text.StringBuilder();
-            s.Append(Strings.InfoCost).Append(' ').Append(Strings.ManaIcon).Append(' ').Append(c.Cost);
+            s.Append(Strings.InfoCost).Append(' ').Append(c.Cost).Append(' ').Append(Strings.Mana);
             if (c.IsCharacter)
             {
                 var d = Unit.DefOf(c.Character.Class);

@@ -4,27 +4,94 @@
 .fill { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 Label { color: rgb(245, 245, 250); -unity-font-style: bold; }
 
-/* ---------- Corners: small read-only gauges (top) and thumb-zone controls (bottom) ---------- */
+/* ---------- GUI 3.1 HUD skeleton (docs/ui/gui-prototype.html, scaled about 1.4x for touch). Palette from the prototype:
+   panel #1c2330, line #3b475c, me #3d8bff, opponent #e5484d, mana #4aa3ff, energy #f5c542, health #3fbf6f. ---------- */
 .corner { position: absolute; }
-.top-left { left: 10px; top: 8px; flex-direction: row; align-items: center; }
 .top-right { right: 0; top: 0; flex-direction: row; align-items: flex-start; }
-.bottom-left { left: 10px; bottom: 8px; width: 250px; flex-direction: column; align-items: flex-start; }
+.bottom-left { left: 12px; bottom: 12px; flex-direction: column; align-items: flex-start; }
 .bottom-right { right: 10px; bottom: 8px; width: 304px; flex-direction: column; align-items: stretch; }
-.top-center { position: absolute; left: 32%; right: 32%; top: 8px; flex-direction: row; justify-content: center; align-items: center; }
 
-.chip-stat { font-size: 30px; height: 50px; padding: 0 12px; margin: 0 6px 0 0; border-radius: 12px;
-    background-color: rgba(10, 12, 20, 0.78); -unity-text-align: middle-center; }
-.chip-stat.own { color: rgb(140, 185, 255); }
-.chip-stat.opp { color: rgb(255, 140, 140); }
-.timer.bank { font-size: 24px; color: rgb(200, 200, 210); }
-.banner { font-size: 28px; height: 50px; padding: 0 18px; border-radius: 12px; background-color: rgba(60, 80, 140, 0.95); margin: 0 4px;
+/* Drawn icons (Icons.cs): a slot sizes the icon, the icon fills it and takes the text colour. */
+.icon { flex-shrink: 0; width: 28px; height: 28px; }
+.icon-slot { flex-shrink: 0; width: 28px; height: 28px; }
+.icon-slot > .icon { width: 100%; height: 100%; }
+.icon-slot.big { width: 34px; height: 34px; margin-right: 6px; }
+.icon-slot.small { width: 26px; height: 26px; margin-right: 4px; }
+.icon-row { flex-direction: row; align-items: center; }
+.icon-label { flex-direction: row; align-items: center; }
+.icon-label > Label { margin: 0; padding: 0; }
+
+/* Profile plates: tower avatar, name pill (opponent below the plate, own above), the active one grows. */
+.plate { position: absolute; flex-direction: row; align-items: center; padding: 8px 20px 8px 8px;
+    background-color: rgb(28, 35, 48); border-width: 3px; border-color: rgb(59, 71, 92);
+    border-top-left-radius: 70px; border-bottom-left-radius: 70px; border-top-right-radius: 20px; border-bottom-right-radius: 20px;
+    opacity: 0.72; transition-property: scale, opacity, border-color; transition-duration: 0.35s, 0.35s, 0.35s;
+    transition-timing-function: ease-out-back, ease-out, ease-out; }
+.plate.active { scale: 1.14 1.14; opacity: 1; }
+.opp-plate { left: 0; top: 0; transform-origin: left top; }
+.opp-plate.active { border-color: rgb(229, 72, 77); }
+.me-plate { position: relative; transform-origin: left bottom; padding: 6px 14px 6px 6px; }
+.me-plate.active { border-color: rgb(61, 139, 255); }
+.avatar { width: 84px; height: 84px; border-radius: 42px; border-width: 4px; align-items: center; justify-content: center; flex-shrink: 0; }
+.avatar > .icon { width: 48px; height: 48px; }
+.avatar.opp { background-color: rgb(58, 30, 34); border-color: rgb(229, 72, 77); color: rgb(229, 72, 77); }
+.avatar.me { background-color: rgb(22, 42, 71); border-color: rgb(61, 139, 255); color: rgb(61, 139, 255); }
+.plate-body { margin-left: 12px; flex-direction: column; justify-content: center; color: rgb(152, 164, 184); }
+.plate-big { font-size: 34px; margin: 0; padding: 0; }
+.plate-big.opp, .icon-slot.opp { color: rgb(255, 139, 143); }
+.plate-big.me, .icon-slot.me { color: rgb(143, 186, 255); }
+.plate-small { font-size: 22px; color: rgb(152, 164, 184); margin: 0; padding: 0; }
+.plate-small.gap { margin-left: 14px; margin-right: 6px; }
+.plate-portal { margin-left: 14px; color: rgb(152, 164, 184); }
+.plate-name { position: absolute; left: 100px; font-size: 20px; color: white; padding: 2px 14px; border-radius: 16px; white-space: nowrap; }
+.plate-name.opp { bottom: -18px; background-color: rgb(229, 72, 77); }
+.plate-name.me { top: -18px; background-color: rgb(61, 139, 255); }
+.dots { flex-direction: row; align-items: center; }
+.dot { width: 13px; height: 13px; border-radius: 7px; margin-right: 4px; background-color: rgb(59, 71, 92); }
+.dot.ok { background-color: rgb(63, 191, 111); }
+.dot.no { background-color: rgb(229, 72, 77); }
+.quest-bars { flex-direction: column; }
+.qbar { width: 130px; height: 8px; border-radius: 4px; margin-top: 4px; background-color: rgb(46, 55, 71); overflow: hidden; }
+.qbar-fill { height: 100%; background-color: rgb(63, 191, 111); }
+.qbar-fill.failed { background-color: rgb(229, 72, 77); }
+
+/* Opponent plate: the whole plate is the touch target (opens the quest panel, V-09 details). */
+.hit.opp-hit { position: absolute; left: 12px; top: 22px; min-width: 300px; min-height: 144px; align-items: flex-start;
+    justify-content: flex-start; padding: 0; }
+.opp-hit .opp-plate { position: relative; }
+.btn.hit.quest { flex-direction: row; justify-content: flex-start; align-items: center; min-width: 144px; min-height: 144px;
+    margin: 0; padding: 0 8px 0 0; }
+
+/* Mana / Energy gauges: drawn icon + number + colour, never colour alone (UX-04). */
+.gauge { width: 88px; height: 88px; border-radius: 44px; border-width: 4px; margin-left: 10px; background-color: rgb(15, 20, 28);
+    align-items: center; justify-content: center; flex-shrink: 0; }
+.gauge.mana { border-color: rgb(74, 163, 255); color: rgb(74, 163, 255); }
+.gauge.energy { border-color: rgb(245, 197, 66); color: rgb(245, 197, 66); }
+.gauge-icon { width: 26px; height: 26px; }
+.gauge-text { font-size: 32px; margin: 0; padding: 0; -unity-text-align: middle-center; }
+.gauge.mana .gauge-text { color: rgb(150, 200, 255); }
+.gauge.energy .gauge-text { color: rgb(255, 222, 120); }
+.gauge.setup .gauge-text { font-size: 24px; }
+
+/* Turn bar (top centre): round, whose turn, clock. */
+.turn-bar-row { position: absolute; left: 30%; right: 30%; top: 10px; flex-direction: row; justify-content: center; }
+.turn-bar { flex-direction: row; align-items: center; padding: 6px 18px; border-radius: 16px; background-color: rgb(28, 35, 48);
+    border-width: 2px; border-color: rgb(59, 71, 92); color: rgb(238, 242, 248); }
+.turn-round { font-size: 26px; margin-right: 14px; }
+.turn-timer { font-size: 26px; }
+.turn-timer.bank { font-size: 20px; color: rgb(152, 164, 184); margin-left: 8px; }
+.banner { font-size: 26px; padding: 4px 16px; border-radius: 22px; background-color: rgb(61, 139, 255); margin: 0 14px 0 0;
     -unity-text-align: middle-center; }
-.banner.mine { background-color: rgb(40, 140, 70); }
-.banner.theirs { background-color: rgb(150, 50, 60); }
-.banner.event { background-color: rgba(210, 115, 20, 0.95); }
-.event-log { position: absolute; left: 10px; top: 66px; width: 390px; font-size: 20px; max-height: 128px; overflow: hidden;
+.banner.mine { background-color: rgb(61, 139, 255); }
+.banner.theirs { background-color: rgb(229, 72, 77); }
+.event-row { position: absolute; left: 30%; right: 30%; top: 84px; flex-direction: row; justify-content: center; }
+.banner.event { background-color: rgba(210, 115, 20, 0.95); margin: 0; color: white; }
+.event-text { font-size: 24px; margin: 0; padding: 0; }
+.event-log { position: absolute; left: 12px; top: 200px; width: 390px; font-size: 20px; max-height: 128px; overflow: hidden;
     -unity-font-style: normal; white-space: normal; padding: 6px 8px; border-radius: 10px; background-color: rgba(0, 0, 0, 0.45);
     color: rgb(225, 225, 235); }
+.bearer-hint { position: absolute; left: 12px; bottom: 212px; color: rgb(255, 160, 250); font-size: 22px; padding: 4px 12px;
+    border-radius: 12px; background-color: rgba(10, 12, 20, 0.78); }
 
 /* Padded touch target: the element is >= 144 units, its visible ".face" is smaller. */
 .hit { min-width: 144px; min-height: 144px; margin: 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0);
@@ -33,28 +100,9 @@ Label { color: rgb(245, 245, 250); -unity-font-style: bold; }
 .face { align-items: center; justify-content: center; border-radius: 14px; -unity-text-align: middle-center;
     transition-property: scale; transition-duration: 0.08s; }
 .hit:active .face { scale: 0.92 0.92; }
-.opp-hit { flex-direction: row; padding: 0 6px; }
-.opp-face { flex-direction: row; padding: 4px; border-radius: 14px; background-color: rgba(10, 12, 20, 0.35); }
-.opp-face .chip-stat { margin: 0 2px; }
-.pause .face { width: 80px; height: 80px; font-size: 34px; background-color: rgb(55, 95, 200); border-width: 3px; border-color: rgb(150, 190, 255); }
-.quest .face { width: 200px; height: 72px; font-size: 28px; background-color: rgb(110, 75, 170); border-width: 3px; border-color: rgb(200, 170, 255); }
-.btn.quest { width: 200px; justify-content: flex-end; padding: 0 0 6px 0; }
-
-.meter { flex-direction: row; flex-wrap: wrap; align-items: center; min-height: 60px; width: 250px; padding: 2px 10px; margin-top: 8px;
-    border-radius: 14px; border-width: 3px; }
-.mana-meter { background-color: rgba(30, 60, 160, 0.9); border-color: rgb(120, 170, 255); }
-.energy-meter { background-color: rgba(150, 105, 10, 0.9); border-color: rgb(255, 215, 70); }
-.meter-icon { font-size: 32px; width: 40px; -unity-text-align: middle-center; }
-.mana-icon { color: rgb(150, 200, 255); }
-.energy-icon { color: rgb(255, 230, 90); }
-.meter-text { font-size: 42px; min-width: 58px; -unity-text-align: middle-left; }
-.meter-caption { font-size: 18px; width: 100%; color: rgb(200, 220, 255); display: none; }
-.pips { flex-direction: row; flex-grow: 1; flex-shrink: 1; flex-wrap: wrap; width: 120px; }
-.pip { width: 14px; height: 14px; margin: 1px 3px 1px 0; border-radius: 4px; }
-.mana-pip { background-color: rgb(130, 190, 255); }
-.energy-pip { background-color: rgb(255, 220, 80); }
-.pip.off { background-color: rgba(255, 255, 255, 0.18); }
-.spacer { flex-grow: 1; }
+.pause .face { width: 72px; height: 72px; background-color: rgb(28, 35, 48); border-width: 2px; border-color: rgb(59, 71, 92);
+    color: rgb(238, 242, 248); }
+.pause .face > .icon { width: 36px; height: 36px; }
 
 /* ---------- Buttons: clear on / off / pressed states (UX-01); every button is a >= 144-unit target ---------- */
 .btn { min-height: 144px; min-width: 144px; font-size: 32px; margin: 4px 0; border-radius: 18px; padding: 4px;
@@ -80,18 +128,18 @@ Label { color: rgb(245, 245, 250); -unity-font-style: bold; }
 .btn.overwatch { min-height: 144px; background-color: rgb(130, 65, 165); border-color: rgb(220, 170, 255); font-size: 34px; margin-bottom: 8px; }
 .btn.selected { border-color: rgb(255, 230, 80); border-width: 8px; background-color: rgb(70, 110, 60); }
 
-.prompt { position: absolute; left: 420px; right: 420px; top: 118px; font-size: 26px; -unity-text-align: middle-center;
+.prompt { position: absolute; left: 30%; right: 30%; bottom: 236px; font-size: 26px; -unity-text-align: middle-center;
     background-color: rgba(0, 0, 0, 0.6); border-radius: 12px; padding: 6px; white-space: normal; }
-.notice { position: absolute; left: 30%; right: 30%; top: 64px; max-height: 50px; font-size: 26px; overflow: hidden; -unity-text-align: middle-center;
+.notice { position: absolute; left: 30%; right: 30%; top: 150px; max-height: 50px; font-size: 26px; overflow: hidden; -unity-text-align: middle-center;
     padding: 4px 10px; border-radius: 12px; background-color: rgba(20, 20, 30, 0.85); display: none; white-space: normal; }
 .notice.bad { background-color: rgba(170, 30, 30, 0.92); }
 .notice.good { background-color: rgba(30, 130, 60, 0.92); }
-.toast { position: absolute; left: 420px; right: 420px; bottom: 230px; font-size: 30px; -unity-text-align: middle-center;
+.toast { position: absolute; left: 30%; right: 30%; top: 214px; font-size: 30px; -unity-text-align: middle-center;
     padding: 10px; border-radius: 14px; background-color: rgba(120, 40, 40, 0.95); display: none; white-space: normal; }
 
 /* ---------- Hand (UX-07): every part has its own row and nothing is absolutely positioned, so cost, name, stats and
    the budget note never overlap (affordable, unaffordable, over budget). ---------- */
-.hand { position: absolute; left: 276px; right: 326px; bottom: 4px; height: 184px; flex-direction: row;
+.hand { position: absolute; left: 520px; right: 326px; bottom: 4px; height: 184px; flex-direction: row;
     justify-content: center; align-items: flex-end; }
 .card { width: 146px; height: 172px; margin: 0 4px; padding: 4px 5px; border-radius: 16px; border-width: 6px;
     background-color: rgb(238, 235, 225); border-color: rgb(160, 160, 160); flex-direction: column; align-items: stretch;
@@ -102,13 +150,20 @@ Label { color: rgb(245, 245, 250); -unity-font-style: bold; }
 .card.unplayable { background-color: rgb(165, 165, 165); opacity: 0.8; }
 .card.over-budget { background-color: rgb(165, 165, 165); opacity: 0.8; }
 .card-top { flex-direction: row; align-items: center; height: 54px; flex-shrink: 0; }
-.card-cost { width: 44px; height: 44px; min-width: 44px; border-radius: 22px; font-size: 28px; -unity-text-align: middle-center;
-    background-color: rgb(50, 100, 225); border-width: 3px; border-color: white; flex-shrink: 0; }
-.card .card-cost { color: white; }
-.card-icon { flex-grow: 1; font-size: 44px; -unity-text-align: middle-center; }
+.card-cost { height: 44px; padding: 0 10px 0 6px; border-radius: 22px; background-color: rgb(74, 163, 255); border-width: 3px;
+    border-color: white; flex-shrink: 0; color: white; }
+.card-cost > .icon { width: 24px; height: 24px; margin-right: 2px; }
+.card .card-cost > Label { color: white; font-size: 26px; }
+.card-icon { flex-grow: 1; height: 50px; align-items: center; justify-content: center; color: rgb(42, 50, 66); }
+.card-icon > .icon { width: 46px; height: 46px; }
 .card-name { font-size: 20px; height: 28px; flex-shrink: 0; -unity-text-align: middle-center; }
-.card-stats { font-size: 16px; height: 24px; flex-shrink: 0; -unity-text-align: middle-center; }
-.card .card-stats { -unity-font-style: normal; }
+.card-stats { height: 26px; flex-shrink: 0; flex-direction: row; justify-content: center; align-items: center; }
+.stat-chip { padding: 0 3px; margin: 0 1px; border-radius: 6px; color: white; }
+.stat-chip > .icon { width: 15px; height: 15px; margin-right: 1px; }
+.card .stat-chip > Label { color: white; font-size: 16px; }
+.stat-chip.atk { background-color: rgb(239, 83, 80); }
+.stat-chip.hp { background-color: rgb(63, 191, 111); }
+.stat-chip.mv { background-color: rgb(66, 165, 245); }
 .card-note { font-size: 15px; height: 22px; flex-shrink: 0; -unity-text-align: middle-center; }
 .card .card-note { color: rgb(170, 20, 20); }
 .dragging { position: absolute; display: none; opacity: 0.85; }
@@ -145,18 +200,20 @@ Label { color: rgb(245, 245, 250); -unity-font-style: bold; }
 .options { flex-direction: row; flex-wrap: wrap; justify-content: center; width: 92%; }
 .option { width: 520px; min-height: 230px; margin: 10px; font-size: 36px; }
 
-/* ---------- Board overlay: unit tags and floating numbers ---------- */
-.unit-tag { position: absolute; width: 92px; translate: -50% -100%; align-items: center;
-    border-bottom-width: 5px; border-radius: 8px; }
+/* ---------- Board overlay: unit tags (GUI 3.1: Health value to the right of the bar) and floating numbers ---------- */
+.unit-tag { position: absolute; translate: -50% -100%; align-items: center; border-bottom-width: 5px; border-radius: 8px; }
 .unit-tag.ghost { opacity: 0.45; }
 .unit-tag.dim { opacity: 0.65; }
-.hp-bar { width: 92px; height: 30px; border-radius: 8px; background-color: rgb(25, 25, 30); border-width: 3px;
-    border-color: rgb(0, 0, 0); overflow: hidden; justify-content: center; }
+.hp-row { flex-direction: row; align-items: center; }
+.hp-bar { width: 70px; height: 16px; border-radius: 8px; background-color: rgba(0, 0, 0, 0.6); border-width: 2px;
+    border-color: rgba(0, 0, 0, 0.55); overflow: hidden; }
 .hp-fill { position: absolute; left: 0; top: 0; bottom: 0; background-color: rgb(60, 220, 80); }
-.hp-text { font-size: 26px; color: white; -unity-text-align: middle-center; -unity-text-outline-width: 2px;
+.hp-text { font-size: 24px; color: white; margin: 0 0 0 4px; padding: 0; -unity-text-align: middle-left; -unity-text-outline-width: 2px;
     -unity-text-outline-color: black; }
 .chips { flex-direction: row; justify-content: center; margin-top: 2px; }
-.chip { font-size: 22px; padding: 0 4px; margin: 0 2px; border-radius: 8px; -unity-text-align: middle-center; }
+.chip { font-size: 22px; padding: 0 4px; margin: 0 2px; border-radius: 8px; -unity-text-align: middle-center; color: white; }
+.chip > .icon { width: 20px; height: 20px; margin-right: 2px; }
+.chip > Label { font-size: 22px; color: white; margin: 0; padding: 0; }
 .chip-atk { background-color: rgb(170, 40, 40); }
 .chip-buff { background-color: rgb(30, 140, 60); }
 .chip-debuff { background-color: rgb(120, 40, 160); }
@@ -198,6 +255,19 @@ Label { color: rgb(245, 245, 250); -unity-font-style: bold; }
 .btn.torch { background-color: rgb(190, 110, 30); border-color: rgb(255, 210, 140); margin-left: 6px; }
 .btn.refresh { min-height: 64px; height: 64px; font-size: 24px; margin-top: 4px; background-color: rgb(40, 110, 140); border-color: rgb(140, 220, 255); }
 .btn.refresh.off { background-color: rgb(50, 52, 60); border-color: rgb(80, 82, 92); opacity: 0.55; }
-.bearer-hint { color: rgb(255, 160, 250); font-size: 22px; }
 .btn.market { transition-property: scale, rotate; transition-duration: 0.25s; }
 .btn.market.flip { scale: 0.2 1; }
+/* GUI 3.1: drawn-icon button faces (no glyphs). The Market slot face is temporary until the 3.3 drawer. */
+.btn-content { justify-content: center; }
+.btn-content > .icon { width: 32px; height: 32px; margin-right: 6px; }
+.btn-content > Label { color: rgb(255, 255, 255); }
+.btn.refresh .btn-content > .icon { width: 24px; height: 24px; }
+.btn.refresh .btn-content > Label { font-size: 24px; }
+.slot-face { flex-grow: 1; align-items: center; justify-content: center; }
+.slot-cost { height: 34px; padding: 0 8px 0 4px; border-radius: 17px; background-color: rgb(74, 163, 255); border-width: 2px;
+    border-color: white; color: white; }
+.slot-cost > .icon { width: 20px; height: 20px; }
+.slot-cost > Label { font-size: 22px; color: white; }
+.slot-icon { width: 34px; height: 34px; margin-left: 6px; color: white; }
+.slot-name { font-size: 20px; white-space: normal; -unity-text-align: middle-center; margin-top: 4px; }
+.info-icon > .icon { width: 42px; height: 42px; }

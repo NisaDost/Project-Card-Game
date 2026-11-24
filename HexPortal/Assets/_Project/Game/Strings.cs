@@ -9,7 +9,6 @@ namespace HexPortal.Game
         public const string Title = "HexPortal";
         public const string Hotseat = "Aynı cihazda 2 kişi";
         // UX-13…UX-15 (v3.3)
-        public const string PauseIcon = "II";
         public const string PauseTitle = "Duraklatıldı";
         public const string Resume = "Devam";
         public const string SettingTimerOn = "Süre: Açık";
@@ -25,7 +24,6 @@ namespace HexPortal.Game
         public static string ManaBonus(int n) => "+" + n + " Mana";
         /// <summary>U-41: the Attack against a tower when it differs (info panel and unit tag).</summary>
         public static string TowerAttack(int n) => "(kuleye " + n + ")";
-        public static string TowerAttackChip(int n) => " ♜" + n;
         // UX-08 tutorial
         public const string Tutorial = "Öğretici";
         public const string TutorialSkip = "Atla";
@@ -59,7 +57,6 @@ namespace HexPortal.Game
         // v4.0: D-05 Market refresh, V-12 torch, U-44 Portal Bearer, B-16 lava, C-18 collision.
         public static readonly string Refresh = "Yenile (" + HexPortal.Core.Data.Catalog.MarketRefreshCost + " Mana)";
         public const string Torch = "Meşale";
-        public const string TorchIcon = "✹";
         public const string MarketRefreshedYou = "Pazarı yeniledin";
         public const string MarketRefreshedOpp = "Rakip Pazarı yeniledi";
         public const string MarketRefreshedAuto = "Pazar yenilendi";
@@ -72,6 +69,14 @@ namespace HexPortal.Game
         public const string DrawFirst = "Önce kart çek: Pazar veya kör çekme";
         public const string OpponentTurn = "Rakibin turu";
         public const string YourTurn = "Senin turun";
+        // GUI 3.1 profile plates (docs/ui/gui-prototype.html)
+        public const string PlateYou = "Sen";
+        public const string PlateOpponent = "Rakip";
+        public const string PlateAi = "Yapay Zekâ";
+        public const string PortalClosed = "kapalı";
+        public const string PortalOpen = "açık";
+        public const string NoClock = "Süresiz";
+        public const string QuestShort = "Görev";
         public const string Mana = "Mana";
         public const string Energy = "Enerji";
         public const string Quests = "Görevler";
@@ -99,17 +104,11 @@ namespace HexPortal.Game
         public const string Setup = "Hazırlık";
 
         // ---------- M6c: compact HUD, icons, reasons, notices, event log ----------
-        public const string AttackIcon = "⚔";
-        public const string OverwatchIcon = "◉";
-        public const string HandIcon = "▯";
-        public const string QuestDone = "✓";
-        public const string QuestFail = "✗";
-        public const string ManaIcon = "◆";
-        public const string EnergyIcon = "⚡";
-        public const string EventIcon = "⚠";
+        public const string QuestDone = "Görev ";
+        public const string QuestFail = "Başarısız ";
         public const string RoundShort = "R";
         public const string Blocked = "Engellendi";
-        public const string DeathMark = "✖";
+        public const string DeathMark = "Öldü";
         public const string TrapHit = "Tuzak!";
         public const string TowerShotMark = "Kule atışı!";
         public const string OverwatchMark = "Nöbet!";
@@ -128,8 +127,6 @@ namespace HexPortal.Game
         public const string DrawCall = "Kart çek";
         public const string HandFullDrawSkipped = "El dolu, çekiş atlandı";
         public const string CardNoteSetupMana = "Mana yetmez";
-        public const string HealthIcon = "✚";
-        public const string MoveIcon = "➜";
         public const string ReasonSlotEmpty = "Bu Pazar slotu boş";
         public const string ReasonAlreadyDrew = "Bu tur kart çektin";
         public const string ReasonSetupNoDraw = "Hazırlıkta kart çekilmez";
@@ -164,11 +161,11 @@ namespace HexPortal.Game
         public const string InfoEnemyTower = "Rakip kule";
         public static readonly string InfoActions = "Hareket, saldırı, nöbet: " + Catalog.EnergyPerAction + " Enerji\nİlerle-saldır: " + Catalog.MoveAttackEnergy + " Enerji (tek hamle)";
 
-        /// <summary>UX-13 compact range chip under the Health bar (icon + numbers from the class data).</summary>
+        /// <summary>UX-13 compact range chip text under the Health bar (numbers from the class data).</summary>
         public static string RangeChip(RangeKind kind, int min, int max)
         {
             string n = min == max ? max.ToString() : min + "-" + max;
-            return "➶" + n; // glyph known to be in the UI font; the kind (line / distance) is in the UX-11 panel
+            return n; // drawn range icon in front (Icons "range"); the kind (line / distance) is in the UX-11 panel
         }
 
         /// <summary>UX-11 range line from the class data (text only).</summary>

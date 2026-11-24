@@ -41,7 +41,8 @@ namespace HexPortal.Game
             public bool Dying => DieT < 1f;
             // Overlay tag (UX "stat bars"): big Health bar + number, small Attack chip, buff/debuff/overwatch chips.
             public VisualElement Tag, HpFill;
-            public Label Hp, Atk, Range, Buff, Debuff, Watching, Spot;
+            public Label Hp;
+            public IconLabel Atk, Range, TowerAtk, Buff, Debuff, Watching, Spot;
             public string ShownSpot;
             public int ShownRangeClass = -1;
             public int ShownHp = -1, ShownMax = -1, ShownAtk = -1, ShownBuffTurns = -1, ShownDebuffTurns = -1;
@@ -204,8 +205,9 @@ namespace HexPortal.Game
             {
                 vis.ShownRangeClass = (int)u.Class;
                 int towerAtk = ArtCatalog.Unit(u.Class).TowerAttack; // U-41: tower damage next to the range
-                vis.Range.text = towerAtk > 0 ? Strings.RangeChip(def.Range, def.MinRange, def.MaxRange) + Strings.TowerAttackChip(towerAtk)
-                    : Strings.RangeChip(def.Range, def.MinRange, def.MaxRange);
+                vis.Range.text = Strings.RangeChip(def.Range, def.MinRange, def.MaxRange);
+                vis.TowerAtk.text = towerAtk > 0 ? towerAtk.ToString() : "";
+                vis.TowerAtk.style.display = towerAtk > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             }
             vis.Range.style.display = DisplayStyle.Flex;
             SetSpot(vis, ArtCatalog.MarkerOf(spot).Icon, spot);
@@ -221,6 +223,7 @@ namespace HexPortal.Game
             SetLook(vis, Color.Lerp(Gfx.OwnerColor(c.TowerOwner), Color.white, 0.35f), Gfx.OwnerColor(c.TowerOwner), c.TowerIsGhost);
             SetSpot(vis, "", Marker.None);
             vis.Range.style.display = DisplayStyle.None;
+            vis.TowerAtk.style.display = DisplayStyle.None;
             vis.ShownRangeClass = -1;
             vis.Watch.SetActive(false);
             SetTag(vis, c.TowerHealth, Mathf.Max(c.TowerHealth, Catalog.Tower.Health), -1, null, 0, null, 0, false,
@@ -243,19 +246,19 @@ namespace HexPortal.Game
             {
                 vis.ShownAtk = atk;
                 vis.Atk.style.display = atk < 0 ? DisplayStyle.None : DisplayStyle.Flex;
-                if (atk >= 0) vis.Atk.text = Strings.AttackIcon + atk;
+                if (atk >= 0) vis.Atk.text = atk.ToString();
             }
             if (buff != vis.ShownBuff || buffTurns != vis.ShownBuffTurns)
             {
                 vis.ShownBuff = buff; vis.ShownBuffTurns = buffTurns;
                 vis.Buff.style.display = buff == null ? DisplayStyle.None : DisplayStyle.Flex;
-                if (buff != null) vis.Buff.text = ArtCatalog.EffectIcon(buff) + (buffTurns > 0 ? buffTurns.ToString() : "");
+                if (buff != null) { vis.Buff.Icon.Kind = ArtCatalog.EffectIcon(buff); vis.Buff.text = buffTurns > 0 ? buffTurns.ToString() : ""; }
             }
             if (debuff != vis.ShownDebuff || debuffTurns != vis.ShownDebuffTurns)
             {
                 vis.ShownDebuff = debuff; vis.ShownDebuffTurns = debuffTurns;
                 vis.Debuff.style.display = debuff == null ? DisplayStyle.None : DisplayStyle.Flex;
-                if (debuff != null) vis.Debuff.text = ArtCatalog.EffectIcon(debuff) + (debuffTurns > 0 ? debuffTurns.ToString() : "");
+                if (debuff != null) { vis.Debuff.Icon.Kind = ArtCatalog.EffectIcon(debuff); vis.Debuff.text = debuffTurns > 0 ? debuffTurns.ToString() : ""; }
             }
             vis.Watching.style.display = watch ? DisplayStyle.Flex : DisplayStyle.None;
             vis.Tag.style.borderBottomColor = owner;
@@ -294,6 +297,7 @@ namespace HexPortal.Game
                     v.Key = key;
                     v.T = 1f;
                     v.ShownHp = v.ShownMax = v.ShownAtk = -1;
+                    v.Atk.style.display = DisplayStyle.None;
                     return v;
                 }
             var vis = new Visual { Key = key };
@@ -315,6 +319,9 @@ namespace HexPortal.Game
         {
             vis.Tag = new VisualElement { pickingMode = PickingMode.Ignore };
             vis.Tag.AddToClassList("unit-tag");
+            // GUI 3.1: [Health bar][Health value] on one row, the chips (Attack, range, effects, overwatch, marker) below.
+            var row = new VisualElement { pickingMode = PickingMode.Ignore };
+            row.AddToClassList("hp-row");
             var bar = new VisualElement { pickingMode = PickingMode.Ignore };
             bar.AddToClassList("hp-bar");
             vis.HpFill = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -322,24 +329,29 @@ namespace HexPortal.Game
             vis.Hp = new Label { pickingMode = PickingMode.Ignore };
             vis.Hp.AddToClassList("hp-text");
             bar.Add(vis.HpFill);
-            bar.Add(vis.Hp);
+            row.Add(bar);
+            row.Add(vis.Hp);
             var chips = new VisualElement { pickingMode = PickingMode.Ignore };
             chips.AddToClassList("chips");
-            vis.Atk = Chip(chips, "chip-atk");
-            vis.Range = Chip(chips, "chip-range");
-            vis.Buff = Chip(chips, "chip-buff");
-            vis.Debuff = Chip(chips, "chip-debuff");
-            vis.Watching = Chip(chips, "chip-watch");
-            vis.Watching.text = Strings.OverwatchIcon;
-            vis.Spot = Chip(chips, "chip-spot");
+            vis.Atk = Chip(chips, "chip-atk", "sword");
+            vis.Atk.style.display = DisplayStyle.None; // shown by SetTag once a unit has an Attack
+            vis.Range = Chip(chips, "chip-range", "range");
+            vis.TowerAtk = Chip(chips, "chip-range", ArtCatalog.Tower.Icon); // U-41 tower damage
+            vis.TowerAtk.style.display = DisplayStyle.None;
+            vis.Buff = Chip(chips, "chip-buff", "star");
+            vis.Buff.style.display = DisplayStyle.None;
+            vis.Debuff = Chip(chips, "chip-debuff", "star");
+            vis.Debuff.style.display = DisplayStyle.None;
+            vis.Watching = Chip(chips, "chip-watch", "eye");
+            vis.Spot = Chip(chips, "chip-spot", "mana");
             vis.Spot.style.display = DisplayStyle.None;
-            vis.Tag.Add(bar);
+            vis.Tag.Add(row);
             vis.Tag.Add(chips);
             tagLayer.Add(vis.Tag);
         }
 
-        /// <summary>UX-16: the marker under the unit (rune / wellspring) as a small icon in its tag, so a tall model never
-        /// hides it. Rebuilt only when it changes.</summary>
+        /// <summary>UX-16: the marker under the unit (rune / wellspring) as a small drawn icon in its tag, so a tall model
+        /// never hides it. Rebuilt only when it changes.</summary>
         static void SetSpot(Visual vis, string icon, Marker m)
         {
             if (icon == vis.ShownSpot) return;
@@ -347,7 +359,7 @@ namespace HexPortal.Game
             bool on = !string.IsNullOrEmpty(icon);
             vis.Spot.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
             if (!on) return;
-            vis.Spot.text = icon;
+            vis.Spot.Icon.Kind = icon;
             vis.Spot.style.backgroundColor = ArtCatalog.MarkerOf(m).Color;
         }
 
@@ -357,9 +369,9 @@ namespace HexPortal.Game
             get { int n = 0; foreach (var v in visuals) if (v.Used && v.Spot.style.display == DisplayStyle.Flex) n++; return n; }
         }
 
-        static Label Chip(VisualElement row, string cls)
+        static IconLabel Chip(VisualElement row, string cls, string icon)
         {
-            var l = new Label { pickingMode = PickingMode.Ignore };
+            var l = new IconLabel(icon);
             l.AddToClassList("chip");
             l.AddToClassList(cls);
             row.Add(l);
@@ -414,9 +426,9 @@ namespace HexPortal.Game
                     case BearerSpawned bs: // U-44: spawn burst + flash where the Bearer appears
                         BearerSpawnEffects++;
                         pendingPops.Add(bs.UnitId); BurstAt(bs.Cell); board.Flash(bs.Cell, ArtCatalog.MarkerOf(Marker.Portal).Color);
-                        Float(bs.Cell, ArtCatalog.UnitIcon(UnitClass.PortalBearer), Color.white, true);
+                        Float(bs.Cell, ArtCatalog.UnitName(UnitClass.PortalBearer), Color.white, true);
                         break;
-                    case TorchPlaced tp: board.Flash(tp.Cell, ArtCatalog.TorchColor); Float(tp.Cell, Strings.TorchIcon, ArtCatalog.TorchColor, false); break;
+                    case TorchPlaced tp: board.Flash(tp.Cell, ArtCatalog.TorchColor); Float(tp.Cell, Strings.Torch, ArtCatalog.TorchColor, false); break;
                     case TorchExtinguished te: board.Flash(te.Cell, Gfx.FlashHl); break;
                     case OverwatchFired of:
                         if (seen.TryGetValue(of.UnitId, out var w)) { board.Flash(w.Pos, Gfx.ShotHl); Float(w.Pos, Strings.OverwatchMark, new Color(1f, 0.85f, 0.2f), false); }

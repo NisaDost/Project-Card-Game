@@ -10,8 +10,9 @@ namespace HexPortal.Game
     /// </summary>
     public sealed class CameraRig : MonoBehaviour
     {
-        const float Pitch = 60f;
-        const float Fov = 34f;
+        // GUI 3.1: the prototype camera (fov 32, eye at (0, 24, 19.5) looking at the centre, about 51 degrees down).
+        const float Pitch = 51f;
+        const float Fov = 32f;
         // Tuned on the 127-cell board (v3.0, centre-to-centre depth 18 world units): the default distance follows the board
         // DEPTH because UX-04 fits the board to the screen height; the aim is shifted toward the viewer so the hand fan only
         // overlaps the near edge. Both scale with the depth, so another board size keeps the framing.

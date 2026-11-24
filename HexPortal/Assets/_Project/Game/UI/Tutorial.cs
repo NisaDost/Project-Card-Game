@@ -123,7 +123,7 @@ namespace HexPortal.Game
             switch (Step)
             {
                 case 0: text.text = Strings.TutorialStep1; Glow(root.Q(className: "energy-meter")); break;
-                case 1: text.text = Strings.TutorialStep2; Glow(root.Q(className: "mana-meter"), root.Q("hand")); break;
+                case 1: text.text = Strings.TutorialStep2; Glow(root.Q("mana-gauge"), root.Q("hand")); break;
                 case 2: text.text = Strings.TutorialStep3; exploredAtStep = Explored(); turnAtStep = match.View.TurnIndex; Glow(root.Q("end-btn")); break;
                 case 3: text.text = Strings.TutorialStep4; Glow(root.Q("quest-btn")); break;
                 default: text.text = Strings.TutorialDone; Glow(); break;

@@ -13,6 +13,33 @@ namespace HexPortal.Game.Tests
     /// quests, passives, map events, card categories, biomes and markers.</summary>
     public class ArtCatalogTests
     {
+        /// <summary>GUI 3.1: every icon in the theme is a drawn icon key (Icons.cs), never a glyph; and no client source
+        /// uses emoji or Unicode pictographs (arrows, dingbats, misc symbols, chess/card suits).</summary>
+        [Test]
+        public void Theme_IconsAreDrawnAndNoPictographs()
+        {
+            foreach (var a in ArtCatalog.Units.Values) Assert.That(Icons.Has(a.Icon), Is.True, a.Name + " icon " + a.Icon);
+            Assert.That(Icons.Has(ArtCatalog.Tower.Icon), Is.True, "tower icon");
+            foreach (var kv in ArtCatalog.Items)
+                if (kv.Value.EffectIcon != null) Assert.That(Icons.Has(kv.Value.EffectIcon), Is.True, kv.Key + " effect icon");
+            foreach (var kv in ArtCatalog.CategoryIcons) Assert.That(Icons.Has(kv.Value), Is.True, kv.Key + " category icon");
+            foreach (var kv in ArtCatalog.Markers)
+                if (!string.IsNullOrEmpty(kv.Value.Icon)) Assert.That(Icons.Has(kv.Value.Icon), Is.True, kv.Key + " marker icon");
+            var dir = Path.Combine(Application.dataPath, "_Project", "Game");
+            var bad = new Regex(@"[←-⇿⌀-⏿①-⓿■-➿⤀-⯿†∞]|[\uD800-\uDBFF]");
+            foreach (var file in Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories)
+                         .Concat(Directory.GetFiles(dir, "*.uxml", SearchOption.AllDirectories)))
+            {
+                var lines = File.ReadAllLines(file);
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    var code = lines[i].TrimStart();
+                    if (code.StartsWith("//") || code.StartsWith("<!--")) continue;
+                    Assert.That(bad.IsMatch(lines[i]), Is.False, Path.GetFileName(file) + ":" + (i + 1) + " " + lines[i].Trim());
+                }
+            }
+        }
+
         [Test]
         public void Theme_EveryKeyHasAnEntry()
         {

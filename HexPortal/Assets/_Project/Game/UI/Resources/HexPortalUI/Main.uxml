@@ -4,44 +4,77 @@
     <ui:VisualElement name="board-hit" class="fill" />
     <ui:VisualElement name="overlay" class="fill" picking-mode="Ignore" />
 
-    <!-- v4.0 compact HUD (PROGRESS "HUD layout (v4.0)"): small read-only gauges in the four corners, the touch controls
-         in the bottom thumb zones. "hud" is inset by Screen.safeArea from code (GameUi.ApplySafeArea). -->
+    <!-- GUI 3.1 (docs/ui/gui-prototype.html): profile plates with a tower icon (opponent top-left, own bottom-left with
+         the quest bars and the Mana / Energy gauges), turn bar top-centre, pause top-right, the rest bottom-right.
+         Every element is absolutely anchored. "hud" is inset by Screen.safeArea from code (GameUi.ApplySafeArea).
+         Icons are drawn from code into the *-icon slots (Icons.cs); no glyphs. -->
     <ui:VisualElement name="hud" class="fill" picking-mode="Ignore">
-        <ui:VisualElement name="top-left" class="corner top-left" picking-mode="Ignore">
-            <ui:Label name="own-tower" class="chip-stat own" />
-            <ui:Label name="round" class="chip-stat" />
-            <ui:Label name="bearer-hint" class="chip-stat bearer-hint" picking-mode="Ignore" />
-            <ui:Label name="timer" class="chip-stat timer" />
-            <ui:Label name="timer-bank" class="chip-stat timer bank" />
+        <ui:VisualElement name="opp-info" class="hit opp-hit">
+            <ui:VisualElement name="opp-plate" class="plate opp-plate" picking-mode="Ignore">
+                <ui:VisualElement name="opp-avatar" class="avatar opp" picking-mode="Ignore" />
+                <ui:VisualElement class="plate-body" picking-mode="Ignore">
+                    <ui:VisualElement class="icon-row" picking-mode="Ignore">
+                        <ui:VisualElement name="opp-tower-icon" class="icon-slot big opp" picking-mode="Ignore" />
+                        <ui:Label name="opp-tower" class="plate-big opp" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="icon-row" picking-mode="Ignore">
+                        <ui:VisualElement name="opp-hand-icon" class="icon-slot small" picking-mode="Ignore" />
+                        <ui:Label name="opp-hand" class="plate-small" picking-mode="Ignore" />
+                        <ui:Label name="opp-quests" class="plate-small gap" picking-mode="Ignore" />
+                        <ui:VisualElement name="opp-dots" class="dots" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="icon-row plate-portal" picking-mode="Ignore">
+                    <ui:VisualElement name="opp-portal-icon" class="icon-slot small" picking-mode="Ignore" />
+                    <ui:Label name="opp-portal" class="plate-small" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="opp-name" class="plate-name opp" picking-mode="Ignore" />
+            </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="top" class="top-center" picking-mode="Ignore">
-            <ui:Label name="turn-banner" class="banner" />
-            <ui:Label name="event-banner" class="banner event" />
+
+        <ui:VisualElement name="top" class="turn-bar-row" picking-mode="Ignore">
+            <ui:VisualElement name="turn-bar" class="turn-bar" picking-mode="Ignore">
+                <ui:Label name="round" class="turn-round" />
+                <ui:Label name="turn-banner" class="banner" />
+                <ui:VisualElement name="timer-icon" class="icon-slot small" picking-mode="Ignore" />
+                <ui:Label name="timer" class="turn-timer" />
+                <ui:Label name="timer-bank" class="turn-timer bank" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="event-row" class="event-row" picking-mode="Ignore">
+            <ui:VisualElement name="event-banner" class="banner event icon-row" picking-mode="Ignore">
+                <ui:VisualElement name="event-icon" class="icon-slot small" picking-mode="Ignore" />
+                <ui:Label name="event-text" class="event-text" picking-mode="Ignore" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="top-right" class="corner top-right" picking-mode="Ignore">
-            <ui:VisualElement name="opp-info" class="hit opp-hit">
-                <ui:VisualElement class="face opp-face" picking-mode="Ignore">
-                    <ui:Label name="opp-tower" class="chip-stat opp" picking-mode="Ignore" />
-                    <ui:Label name="opp-hand" class="chip-stat" picking-mode="Ignore" />
-                    <ui:Label name="opp-quests" class="chip-stat" picking-mode="Ignore" />
-                </ui:VisualElement>
-            </ui:VisualElement>
             <ui:Button name="pause-btn" class="btn hit pause" />
         </ui:VisualElement>
         <ui:Label name="event-log" class="event-log" picking-mode="Ignore" />
+        <ui:Label name="bearer-hint" class="bearer-hint" picking-mode="Ignore" />
 
         <ui:VisualElement name="left" class="corner bottom-left" picking-mode="Ignore">
-            <ui:Button name="quest-btn" class="btn hit quest" />
-            <ui:VisualElement class="meter mana-meter" picking-mode="Ignore">
-                <ui:Label name="mana-icon" class="meter-icon mana-icon" />
-                <ui:Label name="mana-text" class="meter-text" />
-                <ui:VisualElement name="mana-pips" class="pips" />
-                <ui:Label name="mana-caption" class="meter-caption" />
-            </ui:VisualElement>
-            <ui:VisualElement class="meter energy-meter" picking-mode="Ignore">
-                <ui:Label name="energy-icon" class="meter-icon energy-icon" />
-                <ui:Label name="energy-text" class="meter-text" />
-                <ui:VisualElement name="energy-pips" class="pips" />
+            <ui:VisualElement name="me-plate" class="plate me-plate" picking-mode="Ignore">
+                <ui:Button name="quest-btn" class="btn hit quest">
+                    <ui:VisualElement name="me-avatar" class="avatar me" picking-mode="Ignore" />
+                    <ui:VisualElement class="plate-body" picking-mode="Ignore">
+                        <ui:VisualElement class="icon-row" picking-mode="Ignore">
+                            <ui:VisualElement name="own-tower-icon" class="icon-slot big me" picking-mode="Ignore" />
+                            <ui:Label name="own-tower" class="plate-big me" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:Label name="quest-caption" class="plate-small" picking-mode="Ignore" />
+                        <ui:VisualElement name="quest-bars" class="quest-bars" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:Button>
+                <ui:VisualElement name="mana-gauge" class="gauge mana" picking-mode="Ignore">
+                    <ui:VisualElement name="mana-icon" class="icon-slot gauge-icon" picking-mode="Ignore" />
+                    <ui:Label name="mana-text" class="gauge-text" />
+                </ui:VisualElement>
+                <ui:VisualElement name="energy-gauge" class="gauge energy" picking-mode="Ignore">
+                    <ui:VisualElement name="energy-icon" class="icon-slot gauge-icon" picking-mode="Ignore" />
+                    <ui:Label name="energy-text" class="gauge-text" />
+                </ui:VisualElement>
+                <ui:Label name="me-name" class="plate-name me" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
 

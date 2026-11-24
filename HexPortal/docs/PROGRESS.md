@@ -19,7 +19,7 @@ Milestone definitions and "done" criteria: GDD §17.
 
 ## ⚠ WORK IN PROGRESS — read first (2026-11-20, Dev)
 
-**Branch wip/v4.3. Last stable commit: this one (v4.4 step 2).** main = d0912b9. The working tree is clean. Paused: the user is taking a break, so start nothing until the PM sends "devam".
+**Branch wip/v4.3 (= origin main ccc606e at the start of 3.1). Last stable commit: GUI 3.1 (see Session log).** The working tree is clean. Paused: the user is taking a break, so start nothing until the PM sends "devam".
 
 **Done:**
 - Step 1 (b3ec812): v4.3 closed. The AI siege and Portal contest are the default, `SiegeThreat` 500. The UI-suite red was Editor state, not code.
@@ -151,6 +151,7 @@ Notes from M4 (still valid):
 - 2026-09-29 — `Tools/Core.Build` (netstandard2.1) is built by `dotnet test`, so Core API use that Unity doesn't have fails the test run.
 
 ## Session log
+- 2026-11-24 — (Dev 2) GUI 3.1: angled camera (51°), anchored HUD skeleton, tower-icon profiles (active grows), drawn icons (Icons.cs, no emoji/pictographs; test), Mana/Energy icon+colour everywhere, HP value on unit tags. PlayMode 66/68 (2 skipped). Sim A (Move 2 + bearer-only-portal, 1000): median 15, W-01 36.9%, W-02 37.9%, W-03 25.2%, A 51.9%, max decision 907 ms. Next: 3.2 detail panel, 3.3 market/hand/menus.
 - 2026-11-20 — (Dev 2) v4.4 step 2: Bearer Move 1 (Catalog + tests, AI escort reach = Move). Sim 1×1000: median 20, W-01 1.7%, W-02 50.9%, W-03 47.4%. Study flags --bearer-only-portal, --bearer-move (Sim-only reflection), --tower-health; none meets targets alone (Move 2: W-01 18.6%). 623 green, PlayMode 65/67.
 - 2026-11-20 — (Dev 2) v4.3 closed: AI siege + Portal contest default (flags removed, SiegeThreat 500 fixes AI02), Sim contest diagnostics restored, UI-suite red was Editor state not code. 623 green, PlayMode 65/67 (2 skipped). Sim 1×1000: median 13, W-01 49.8%, W-02 27.2%, W-03 23.0% (24.2% reach r20; 142/230 end with a blocker on an open Portal), A 53.4%, max decision 135 ms.
 - 2026-11-12 — (Dev 2) GDD v4.2: U-44 Bearer spawns on the free tower neighbour closest to the Portal (no tower → none). Tuning flags (default off): Sim --tower-health H, AI --ai-siege (AiTuning.Siege); contest metrics in Sim. 4×1000 study: median round 20 in all runs, W-02 ≤3.5% — towers are barely attacked; siege flag v1 made it worse. 623 green, PlayMode 63/65.
