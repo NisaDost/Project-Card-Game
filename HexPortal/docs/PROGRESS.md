@@ -17,41 +17,21 @@ Milestone definitions and "done" criteria: GDD §17.
 | M7 Demo polish (Faz 2) | ◐ Partly done | Done: animations (M7b), plan arrows (M7e), procedural low-poly visuals (M7a), tutorial (M7d). Sound deferred to M8 |
 | M8 Art phase | ⏳ Later | UI design, character names/models and sounds replaced via `ArtCatalog.cs`; rules/stats unchanged. Starts when user tests and bug fixes calm down |
 
-## ⚠ WORK IN PROGRESS — read first (2026-11-20, Dev)
+## ✅ STABLE CHECKPOINT — read first (2026-11-24, PM)
 
-**Branch wip/v4.3. Last stable commit: GUI 3.4 (see Session log). Ready for the user's device build (APK from the Editor).** The working tree is clean. Paused: the user is taking a break, so start nothing until the PM sends "devam".
+**Tag `checkpoint-2026-11-24` on branch wip/v4.3** (GUI 3.4 d9b814b + this docs commit). Remote `main` = ccc606e (older); nothing pushed since. Tree clean. Dev paused; start nothing until the PM sends "devam".
 
-**Done:**
-- Step 1 (b3ec812): v4.3 closed. The AI siege and Portal contest are the default, `SiegeThreat` 500. The UI-suite red was Editor state, not code.
-- Step 2: GDD v4.4, Bearer Move 1 (Catalog and tests). Study flags, all off by default:
-  - `--bearer-only-portal`
-  - `--bearer-move M`
-  - `--tower-health H`
-- 623 engine tests green, PlayMode 65/67 (2 skipped as before), console 0 errors.
+**State:**
+- **GDD v4.5:** Bearer (U-44) Move 2; only the Bearer may stand on the Portal (W-01, U-10; C-18 push onto the Portal stops one cell earlier + 20 collision). P-06 now practically hits only the Bearer; watch in playtests.
+- **AI:** siege + Portal contest default (`SiegeThreat` 500); study flags removed (`--tower-health` Sim-only).
+- **Sim 1×1000 (v4.5):** median 15, W-01 37.3%, W-02 38.1%, W-03 24.6% (26.9% reach round 20), A 51.7%, max decision 112 ms. W-03 slightly above the ≤20% target; tune after human tests.
+- **GUI 3.1–3.4 done** per `docs/ui/gui-prototype.html` + `docs/ui/gui-plan.md` rules (angled camera, named profiles, drawn icons/no emoji, Mana/Energy icons, right fixed detail panel with auto-fit model, left Market drawer, grouped hand, compact tags, styled menus with scrim).
+- **Tests:** 634 engine green; PlayMode 74/76 (2 skipped as always, UI suite included); console 0.
 
-**Step 2 Sim results:** seed 1; baseline 1000 games, the study rows 500 games.
-
-| Run | Median | W-01 | W-02 | W-03 | Reach round 20 | A |
-|---|---|---|---|---|---|---|
-| v4.4 baseline (Move 1) | 20 | 1.7% | 50.9% | 47.4% | 51.5% | 51.9% |
-| `--bearer-only-portal` | 19 | 3.2% | 54.0% | 42.8% | 45.8% | 50.8% |
-| `--bearer-move 2` | 17 | 18.6% | 40.4% | 41.0% | 41.4% | 50.2% |
-| `--tower-health 160` | 16 | 1.2% | 62.4% | 36.4% | 39.2% | 52.2% |
-
-Baseline round-20 games: 346 of 473 end with a blocker on the Portal (325 with both Portals open). The Bearer's median distance at the end is 6, about where it spawns. With Move 1 the Bearer rarely reaches the Portal: there were 713 Bearer deaths.
-
-**TODO (user decision 2026-11-20, not started; no code change until the PM says so):**
-- [ ] Option 1: Bearer Move 2 together with the "only the Bearer may stand on the Portal" rule (`--bearer-move 2 --bearer-only-portal`). Measure with 1×1000 Sim, then bring it to the PM. The GDD stays at v4.4 (Move 1) until this is approved.
-
-**Pending decisions (PM / user):**
-1. W-01 is 1.7% at Move 1. Should the Bearer Move go to 2 or 3 (v4.3 had W-01 ~47% at Move 3), or should another Portal lever be tried? The blocker rule is worth measuring again together with a higher Move.
-2. Keep or remove the study flags once that is decided.
-
-**Next:** step 3, the GUI implementation, after the PM's go-ahead. Sources:
-- `docs/ui/gui-prototype.html` (the approved reference);
-- `docs/ui/gui-plan.md`, its "Uygulama kuralları (2026-11-20)" section.
-
-Do it in three sub-steps, each a stable point with screenshots. No emoji in the game, and no assumptions about the M8 art.
+**Next (waiting for the user):**
+1. User builds an APK from the Editor on this branch and runs the device test (checklist in the GUI 3.4 report: tap feel, readability, preview smoothness, board shift, tag stacking, safe area, "Hata" hidden, full match ~10 min).
+2. Known small issue: some support-card effect chips truncate ("Sonraki hasarı e…").
+3. Then: fix reported issues, tune W-03, merge wip/v4.3 into main (push only when the user asks).
 
 ## Handoff (2026-11-12)
 
