@@ -19,7 +19,7 @@ Milestone definitions and "done" criteria: GDD §17.
 
 ## ✅ STABLE CHECKPOINT — read first (2026-11-24, PM)
 
-**Tag `checkpoint-2026-11-24` on branch wip/v4.3** (GUI 3.4 d9b814b + this docs commit). Remote `main` = ccc606e (older); nothing pushed since. Tree clean. Dev paused; start nothing until the PM sends "devam".
+**Tag `checkpoint-2026-11-24` on branch wip/v4.3** (GUI 3.4 d9b814b + this docs commit). Remote `main` = ccc606e (older) until the user pushes `main`, `wip/v4.3` and the tag; after that a fresh clone is complete (new machine/account: `docs/process/SETUP.md`). Tree clean. Dev paused; start nothing until the PM sends "devam".
 
 **State:**
 - **GDD v4.5:** Bearer (U-44) Move 2; only the Bearer may stand on the Portal (W-01, U-10; C-18 push onto the Portal stops one cell earlier + 20 collision). P-06 now practically hits only the Bearer; watch in playtests.
@@ -73,7 +73,7 @@ Notes from M4 (still valid):
 - Leak tests: `MatchTests` (field scan + indistinguishability, observer/actor side). The heavy check in the 200-match test runs on seeds with (seed + offset) % 20 == 0; offset 0 by default, `HEXPORTAL_HEAVY_OFFSET` selects another subset (all 20 offsets passed for M4b).
 
 **Working rules:**
-- Plan approvals and GDD decisions come from the "HexPortal PM" session via SendMessage. GDD updates arrive as `C:\Users\Dev\Documents\GDD.md`; copy it, check the diff, and commit separately as `[docs] ...`. (`HexPortal-kit.zip` is an old snapshot; the repo is the source of truth for process files.)
+- Plan approvals and GDD decisions come from the "HexPortal PM" session via SendMessage. The GDD master copy is `docs/GDD.md` (the PM edits it in place); review the diff and commit it as `[docs] ...` or with the related work. (`HexPortal-kit.zip` is an old snapshot; the repo is the source of truth for process files.)
 - Flow per milestone: plan → approval → tests first → implement (rules-engineer) → `dotnet test` green → gdd-reviewer → PROGRESS → Unity check → commit → summary to PM and the user.
 - **Unity check:** see CLAUDE.md → Commands (`hexportal_refresh` → `recompile` → `console_status` clean). New `.cs` files get their `.meta` from Unity automatically; commit them.
 - Git identity is `ehza1` (repo-local config, set by the user); never change git config. No push. Python is not installed on this machine.

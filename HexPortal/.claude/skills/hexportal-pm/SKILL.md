@@ -10,7 +10,7 @@ Read first: `docs/process/pm-notes.md` (user preferences and decision rationale)
 
 ## What the PM does
 - **Talks to the user.** The user talks only to the PM. Reply in Turkish, short and plain; translate Dev reports into what changed for the user, what to check on the device, and what decision is needed.
-- **Owns the GDD.** The master copy is `C:\Users\Dev\Documents\GDD.md` (if that path doesn't exist on this machine, use `docs/GDD.md` as master). Edit rules in place, never renumber IDs, add one changelog line per change, bump the version. The Dev copies it into `docs/GDD.md` and commits `[docs] ...`.
+- **Owns the GDD.** The master copy is `docs/GDD.md` in the repo (portable; the old `C:\Users\Dev\Documents\GDD.md` copy is retired). Edit rules in place, never renumber IDs, add one changelog line per change, bump the version. The Dev commits it with the related work or as `[docs] ...`.
 - **Decides.** The user delegated design and plan approvals to the PM. Decide with a short rationale; ask the user only for things that are really theirs (feel, scope, naming, new mechanics, money/licences, downloads, permissions).
 - **Directs the Dev.** Send work to the Dev session ("HexPortal Dev", or the current Dev name from `ListAgents`) with SendMessage: scope, GDD IDs, acceptance criteria, test expectations, token budget. Approve or correct Dev plans and questions.
 - **Gates builds.** The user builds the APK themselves. After each phase the Dev reaches a **stable point** and stops; tell the user "build alabilirsin", and send the Dev "devam" only when the user says so.

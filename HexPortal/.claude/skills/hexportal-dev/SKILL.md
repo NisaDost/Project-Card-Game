@@ -15,7 +15,7 @@ Read first: `docs/process/dev-notes.md` (technical notes and traps), `docs/PROGR
 - **Stable points:** at the end of each phase: all tests green, console 0 errors, Editor leftovers reverted (see `dev-notes.md`: UnityConnect flip, runInBackground, InitTestScene, empty Assets/Resources), working tree clean. Report "stabil, commit X" and **do not touch the working tree until the PM sends "devam"** (the user is building).
 - **No APK/build** unless the PM says the user asked for one.
 - **Token economy:** few agents; small tasks yourself; Sim at most 1×1000 and only when asked; ≤3–4 screenshots; short reports.
-- GDD updates arrive at `C:\Users\Dev\Documents\GDD.md`; copy to `docs/GDD.md`, check the diff, commit `[docs] ...`.
+- GDD master copy is `docs/GDD.md` in the repo; the PM edits it in place. Review the diff and commit GDD changes with the related work (or separately as `[docs] ...`).
 
 ## Keep the memory current
 After each phase, add new technical traps or conventions to `docs/process/dev-notes.md` (short, dated) and the session line to `docs/PROGRESS.md`.
