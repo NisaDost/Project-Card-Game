@@ -19,7 +19,7 @@ Milestone definitions and "done" criteria: GDD §17.
 
 ## ✅ STABLE CHECKPOINT — read first (2026-11-24, PM)
 
-**Tag `checkpoint-2026-11-24` on branch wip/v4.3** (GUI 3.4 d9b814b + this docs commit). Remote `main` = ccc606e (older) until the user pushes `main`, `wip/v4.3` and the tag; after that a fresh clone is complete (new machine/account: `docs/process/SETUP.md`). Tree clean. Dev paused; start nothing until the PM sends "devam".
+**Tag `checkpoint-2026-11-24` on branch wip/v4.3** (GUI 3.4 d9b814b + this docs commit). Pushed by the user (2026-12-06): GitHub `main` = this checkpoint, so a fresh clone is complete (new machine/account: `docs/process/SETUP.md`). Work continues on `main`. Tree clean. Dev paused; start nothing until the PM sends "devam".
 
 **State:**
 - **GDD v4.5:** Bearer (U-44) Move 2; only the Bearer may stand on the Portal (W-01, U-10; C-18 push onto the Portal stops one cell earlier + 20 collision). P-06 now practically hits only the Bearer; watch in playtests.

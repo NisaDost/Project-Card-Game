@@ -13,7 +13,7 @@ Read first: `docs/process/dev-notes.md` (technical notes and traps), `docs/PROGR
 - **Ask the user directly only** for: permission prompts / actions blocked by the permission system, and anything that needs the user's own hands (device, Unity Hub, accounts).
 - **Flow per task:** plan (short) → PM OK → tests first → implement → engine tests + **UI regression suite** (`UiInputSuiteTests`) green → gdd-reviewer only at the end of big steps → PROGRESS → Unity check (CLAUDE.md → Commands) → commit (`git status -- .` and `git diff -- Packages ProjectSettings` first) → one short report to the PM.
 - **Stable points:** at the end of each phase: all tests green, console 0 errors, Editor leftovers reverted (see `dev-notes.md`: UnityConnect flip, runInBackground, InitTestScene, empty Assets/Resources), working tree clean. Report "stabil, commit X" and **do not touch the working tree until the PM sends "devam"** (the user is building).
-- **No APK/build** unless the PM says the user asked for one.
+- **No APK/build** unless the PM says the user asked for one. All user rules: **Ground rules** in `docs/process/README.md`.
 - **Token economy:** few agents; small tasks yourself; Sim at most 1×1000 and only when asked; ≤3–4 screenshots; short reports.
 - GDD master copy is `docs/GDD.md` in the repo; the PM edits it in place. Review the diff and commit GDD changes with the related work (or separately as `[docs] ...`).
 

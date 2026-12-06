@@ -33,6 +33,6 @@ Durable memory for the PM role. Decisions themselves live in the GDD changelog a
 - Seat A advantage: was ~57–59%, at 47% after v4.0 phase 3 — recheck after the Portal change.
 - Quest redesign (the user plans it).
 
-- 2026-11-20: Kullanıcı GUI prototipini onayladı (docs/ui/gui-prototype.html + gui-plan.md "Uygulama kuralları"). GDD v4.4: Taşıyıcı Hareket 1 (yeniden Sim gerekli). Dev sırası: v4.3 açıkları → v4.4 Sim raporu → GUI (3 alt adım). Yerel Dev oturumu artık "HexPortal Dev 2 [01bfed]".
+- 2026-11-20: Kullanıcı GUI prototipini onayladı (docs/ui/gui-prototype.html + gui-plan.md "Uygulama kuralları"). GDD v4.4: Taşıyıcı Hareket 1 (yeniden Sim gerekli). Dev sırası: v4.3 açıkları → v4.4 Sim raporu → GUI (3 alt adım).
 
 - 2026-11-24: GDD v4.5 onaylandı (Taşıyıcı Hareket 2, Portalda yalnız Taşıyıcı). GUI 3.1–3.4 tamam. Kararlı checkpoint: tag checkpoint-2026-11-24 (wip/v4.3). Sıradaki: kullanıcı APK cihaz testi, sonra düzeltmeler + W-03 ayarı, sonra main birleştirme.

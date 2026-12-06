@@ -39,7 +39,7 @@ docs/              GDD.md, PROGRESS.md
 ## Working loop (every task)
 
 1. Read `docs/PROGRESS.md` and the GDD rules you are about to touch.
-2. For anything bigger than a small fix, write a short plan first and wait for the user's OK.
+2. For anything bigger than a small fix, write a short plan first and wait for the PM's OK.
 3. **Tests first.** For each rule, add a test named `RuleId_Behaviour`, for example `U09_RiderPassesThroughUnits`.
 4. Implement it in the smallest way that makes the tests pass. No speculative abstractions.
 5. `dotnet test` must be green. A Stop hook enforces this when Core or Tools files change. Before EVERY commit the PlayMode regression suite (simulated touches on the real UI) must be green too; red means no commit.
@@ -56,7 +56,8 @@ docs/              GDD.md, PROGRESS.md
 - Use the language features that work in both Unity 6.6 and .NET: C# 9 and netstandard2.1. Do not use `record` or `init` accessors.
 - **Keep it minimal.** Prefer one clear file over a framework. No DI containers, no ECS, no generic event buses beyond what the GDD needs.
 - **Offline first.** Online is Faz 3 and out of scope. Keep hidden information behind `PlayerView` from day one, so a server can be added later without rewrites. With fog of war (GDD §11), hidden information includes the opponent's units outside your sight.
-- **Editor automation safety:** `eval`/`eval_file` run only C# we wrote and read first; never trigger a domain reload inside `eval`; `git status` clean before any Editor-driven change and review `git diff` after. Never define `ENABLE_RUNTIME_PIPELINE`. Development Builds are gated until the M6 decision in PROGRESS.
+- **Editor automation safety:** `eval`/`eval_file` run only C# we wrote and read first; never trigger a domain reload inside `eval`; `git status` clean before any Editor-driven change and review `git diff` after. Never define `ENABLE_RUNTIME_PIPELINE`.
+- **User ground rules** (push, builds, stable points, approvals, ask-first, no emoji): `docs/process/README.md`.
 
 ## Specialists
 
