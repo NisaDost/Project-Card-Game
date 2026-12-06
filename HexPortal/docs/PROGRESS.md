@@ -19,7 +19,7 @@ Milestone definitions and "done" criteria: GDD §17.
 
 ## ✅ STABLE CHECKPOINT — read first (2026-11-24, PM)
 
-**Tag `checkpoint-2026-11-24` on branch wip/v4.3** (GUI 3.4 d9b814b + this docs commit). Pushed by the user (2026-12-06): GitHub `main` = this checkpoint, so a fresh clone is complete (new machine/account: `docs/process/SETUP.md`). Work continues on `main`. Tree clean. Dev paused; start nothing until the PM sends "devam".
+**Tag `checkpoint-2026-11-24`; all work is on `main`** (the `wip/v4.3` branch was merged and deleted 2026-12-06) (GUI 3.4 d9b814b + this docs commit). Pushed by the user (2026-12-06): GitHub `main` = this checkpoint, so a fresh clone is complete (new machine/account: `docs/process/SETUP.md`). Work continues on `main`. Tree clean. Dev paused; start nothing until the PM sends "devam".
 
 **State:**
 - **GDD v4.5:** Bearer (U-44) Move 2; only the Bearer may stand on the Portal (W-01, U-10; C-18 push onto the Portal stops one cell earlier + 20 collision). P-06 now practically hits only the Bearer; watch in playtests.
@@ -31,7 +31,7 @@ Milestone definitions and "done" criteria: GDD §17.
 **Next (waiting for the user):**
 1. User builds an APK from the Editor on this branch and runs the device test (checklist in the GUI 3.4 report: tap feel, readability, preview smoothness, board shift, tag stacking, safe area, "Hata" hidden, full match ~10 min).
 2. Known small issue: some support-card effect chips truncate ("Sonraki hasarı e…").
-3. Then: fix reported issues, tune W-03, merge wip/v4.3 into main (push only when the user asks).
+3. Then: fix reported issues, tune W-03, commit on `main` (push only when the user asks).
 
 ## Handoff (2026-11-12)
 
