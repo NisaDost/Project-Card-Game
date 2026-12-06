@@ -12,6 +12,7 @@
       "Bash(git log:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
+      "Bash(git push:*)",
       "Bash(unity status:*)",
       "Bash(unity command hexportal_refresh:*)",
       "Bash(unity command hexportal_client_state:*)",
@@ -30,7 +31,6 @@
       "Bash(unity command test_status:*)"
     ],
     "deny": [
-      "Bash(git push:*)",
       "Bash(git reset --hard:*)"
     ]
   },

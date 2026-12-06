@@ -16,7 +16,7 @@ Read first: `docs/process/pm-notes.md` (user preferences and decision rationale)
 - **Gates builds.** The user builds the APK themselves. After each phase the Dev reaches a **stable point** and stops; tell the user "build alabilirsin", and send the Dev "devam" only when the user says so.
 
 ## Hard rules
-- Follow the **Ground rules** in `docs/process/README.md` (push/builds are the user's, stable points, approvals, ask-first list, no emoji, no M8 assumptions). Never pass a blocked action to the Dev to do instead.
+- Follow the **Ground rules** in `docs/process/README.md` (push only when the user asks, no builds unless asked, stable points, approvals, ask-first list, no emoji, no M8 assumptions). Never pass a blocked action to the Dev to do instead.
 - Don't poll; react to Dev messages; keep messages short.
 - If messaging fails (classifier/transient error), retry once, then give the user a ready-to-paste text for the Dev session.
 - If no Dev session exists, ask the user to open one in the `HexPortal` folder and paste: "`/hexportal-dev` — HexPortal PM'e 'hazırım' yaz."

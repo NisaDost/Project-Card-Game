@@ -5,7 +5,7 @@ Short, dated technical notes that are not in `docs/PROGRESS.md`. PROGRESS holds 
 ## Working rules (learned the hard way)
 - 2026-09-30 — Questions go to the PM, not the user. The user delegated approvals, including edits to `.claude/` and CLAUDE.md, to the PM (2026-10-02). These still go to the user:
   - actions the permission system denied (never work around them);
-  - `git push` (blocked by the project deny rule; the user pushes);
+  - `git push` only when the user asks (allowed in settings since 2026-12-06; the user used to push);
   - APKs/builds.
 - 2026-10-09 — After every stable point, wait for the PM's "devam" before starting the next phase, even if the plan is already approved. The user builds from the clean tree in between. The PM had to say "DUR" twice.
 - 2026-10-08 — The harness Stop hook (`.claude/hooks/test-gate.ps1`) runs the engine tests when Core/Tools change. It goes red while a background agent is halfway through a change; let the agent finish, don't "fix" around it.

@@ -33,7 +33,7 @@ Open both sessions in the **`HexPortal`** folder (not the repo root), so the pro
 
 - Name the sessions exactly as above; they message each other with SendMessage by name. If two sessions share a name (e.g. an old one on another machine), use the `[ref]` that ListAgents shows.
 - Claude's automatic memory does not move between machines or accounts. That is fine: the durable memory is `docs/process/pm-notes.md`, `docs/process/dev-notes.md` and `docs/PROGRESS.md`. Each session must read its notes file and the top of PROGRESS first.
-- Approve the project permissions/hooks when Claude asks the first time (`.claude/settings.json`: allowlisted dotnet/git/unity commands, `git push` denied, a Stop hook that runs the tests).
+- Approve the project permissions/hooks when Claude asks the first time (`.claude/settings.json`: allowlisted dotnet/git/unity commands incl. `git push` (used only when the user asks), `git reset --hard` denied, a Stop hook that runs the tests).
 
 ## 4. Where things are
 - Rules: `docs/GDD.md` (**master copy**; edit it in place in the repo).
@@ -43,6 +43,6 @@ Open both sessions in the **`HexPortal`** folder (not the repo root), so the pro
 - Commands and hard rules: `CLAUDE.md`.
 
 ## 5. Working agreements (carry over)
-- The user talks only to the PM; the Dev routes questions to the PM and proceeds on its approval. Permission prompts, blocked actions and `git push` still go to the user.
+- The user talks only to the PM; the Dev routes questions to the PM and proceeds on its approval. Permission prompts and blocked actions still go to the user; push only when the user asks.
 - After every stable point the Dev stops until the PM sends "devam". No APK/build until the user asks; the user builds from the Editor.
 - No push unless the user asks. No emoji in the game. Never assume M8 art mappings.

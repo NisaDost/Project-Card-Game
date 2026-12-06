@@ -14,7 +14,7 @@ Two Claude sessions, both opened in the `HexPortal` folder:
 - New machine or Claude account: see `SETUP.md`.
 
 ## Ground rules (the user's; one list, both roles follow it)
-1. **Push and builds are the user's.** No `git push` (also denied in `.claude/settings.json`), no `git reset --hard`, no APK/build unless the user asks. The user builds from the Editor.
+1. **Push only when the user asks** (allowed in `.claude/settings.json`, but never on your own). No `git reset --hard` (denied: it destroys uncommitted work). No APK/build unless the user asks; the user builds from the Editor.
 2. **Stop at stable points.** After each phase: tests green, tree clean, commit, one report to the PM; the Dev waits for "devam".
 3. **Approvals:** plans, GDD rules and numbers are decided by the PM (delegated by the user). If the GDD is unclear, ask; never invent rules or change `Catalog` numbers on your own.
 4. **Ask the user first** for package installs/removals, downloads, accounts, money/licences, and any permission change. Never widen permissions or work around a blocked action.
